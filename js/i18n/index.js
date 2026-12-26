@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js";
-import frPack from "./fr.js";
-import zhPack from "./zh.js";
+import esPack from "./es.js?v=6";
+import frPack from "./fr.js?v=6";
+import zhPack from "./zh.js?v=6";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -14,10 +14,9 @@ const PACKS = { fr: frPack, es: esPack, zh: zhPack };
 export const EN_UI = {
   navTakeQuiz: "Take quiz",
   heroEyebrow: "Virtual dog · 45-second quiz",
-  heroTitleBefore: "The dog you can’t have yet, ",
-  heroTitleAccent: "matched to real life.",
-  heroSub:
-    "An interactive preview for our upcoming iOS & Android app. Built for apartment dwellers, busy schedules, allergies, and anyone who wants a joyful reason to step outside twice a day.",
+  heroTitleBefore: "Which dog would ",
+  heroTitleAccent: "adopt you?",
+  heroSub: "Meet your virtual walking buddy in 7 quick questions · 45 sec · Free",
   btnFindDog: "Find my dog",
   btnResumeDog: "Check on {name}",
   pill1: "6 playful dogs",

@@ -11,10 +11,9 @@ export default {
   ui: {
     navTakeQuiz: "Faire le quiz",
     heroEyebrow: "Chien virtuel · Quiz de 45 secondes",
-    heroTitleBefore: "Le chien que tu ne peux pas encore avoir, ",
-    heroTitleAccent: "adapté à ta vraie vie.",
-    heroSub:
-      "Un aperçu interactif de notre future app iOS et Android. Pensé pour les apparts, les horaires chargés, les allergies et quiconque veut une belle raison de sortir deux fois par jour.",
+    heroTitleBefore: "Quel chien ",
+    heroTitleAccent: "t’adopterait ?",
+    heroSub: "Rencontre ton chien virtuel de balade en 7 questions · 45 s · Gratuit",
     btnFindDog: "Trouver mon chien",
     btnResumeDog: "Voir {name}",
     pill1: "6 chiens attachants",

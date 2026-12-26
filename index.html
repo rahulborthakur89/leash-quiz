@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
   <script data-goatcounter="https://leash.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -55,32 +55,26 @@
   <main class="app-main">
     <!-- ==================== LANDING VIEW ==================== -->
     <section id="view-landing" class="view is-active" aria-label="Welcome">
-      <div class="hero">
-        <div>
-          <span class="hero-eyebrow">Virtual dog · 45-second quiz</span>
-          <h1 class="hero-title">The dog you can’t have yet, <span>matched to real life.</span></h1>
-          <p class="hero-sub">
-            An interactive preview for our upcoming iOS &amp; Android app. Built for apartment dwellers, busy schedules, allergies, and anyone who wants a joyful reason to step outside twice a day.
-          </p>
+      <div class="quiz-hero">
+        <div id="landing-dog-parade" class="dog-parade" aria-label="Meet the 6 dogs"></div>
+        <h1 class="hero-title">Which dog would <span>adopt you?</span></h1>
+        <p class="hero-sub">Meet your virtual walking buddy in 7 quick questions · 45 sec · Free</p>
 
-          <div class="hero-cta-row">
-            <button type="button" class="btn btn-primary btn-lg" id="btn-start-quiz">Find my dog</button>
-            <button type="button" class="btn btn-secondary btn-lg" id="btn-resume-dog" hidden>Check on my dog</button>
-          </div>
-
-          <div class="hero-chips">
-            <span class="hero-mini-pill">6 playful dogs</span>
-            <span class="hero-mini-pill">2 scheduled walks</span>
-            <span class="hero-mini-pill">Sleepy, never dead</span>
-          </div>
+        <div id="resume-dog-row" class="resume-dog-row" hidden>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-resume-dog">Check on my dog</button>
         </div>
 
-        <div class="hero-visual">
-          <div id="hero-dog-stage" class="hero-dog-stage"></div>
-          <div class="hero-bubble-wrap">
-            <div id="hero-speech-bubble" class="speech-bubble is-top-pointer"></div>
+        <div id="inline-q1-card" class="quiz-card inline-q1-card">
+          <div class="inline-q1-meta">
+            <span id="inline-q1-step" class="quiz-step-label">Question 1 of 7</span>
+            <span class="inline-q1-free">No sign-up needed</span>
           </div>
-          <div id="showcase-thumbs" class="showcase-thumbs" aria-label="Preview all 6 dogs"></div>
+          <div class="progress-track inline-progress" aria-hidden="true">
+            <div class="progress-fill" style="width: 14%;"></div>
+          </div>
+          <h2 id="inline-q1-question" class="quiz-question"></h2>
+          <p id="inline-q1-hint" class="quiz-hint"></p>
+          <div id="inline-q1-options" class="options-list"></div>
         </div>
       </div>
 

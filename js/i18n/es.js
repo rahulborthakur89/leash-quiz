@@ -11,10 +11,9 @@ export default {
   ui: {
     navTakeQuiz: "Hacer el quiz",
     heroEyebrow: "Perro virtual · Quiz de 45 segundos",
-    heroTitleBefore: "El perro que aún no puedes tener, ",
-    heroTitleAccent: "hecho para tu vida real.",
-    heroSub:
-      "Un adelanto interactivo de nuestra próxima app para iOS y Android. Hecho para departamentos, agendas locas, alergias y cualquiera que quiera una buena razón para salir dos veces al día.",
+    heroTitleBefore: "¿Qué perro te ",
+    heroTitleAccent: "adoptaría?",
+    heroSub: "Conoce a tu perro virtual de paseos en 7 preguntas · 45 s · Gratis",
     btnFindDog: "Encontrar mi perro",
     btnResumeDog: "Ver a {name}",
     pill1: "6 perros con chispa",

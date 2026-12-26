@@ -13,7 +13,7 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js";
+} from "./i18n/index.js?v=6";
 import { matchDogs } from "./quizEngine.js";
 import { buildShareCaption, downloadCanvasPng, renderShareCard } from "./shareCard.js";
 
@@ -39,7 +39,7 @@ const defaultState = () => ({
 });
 
 let state = loadState();
-let showcaseIdx = 0;
+let isAdvancingInline = false;
 let toastTimer = null;
 
 function loadState() {
@@ -110,20 +110,12 @@ function applyStaticTranslations() {
   };
 
   setText("#nav-quiz", t("navTakeQuiz"));
-  setText(".hero-eyebrow", t("heroEyebrow"));
   const heroTitle = document.querySelector(".hero-title");
   if (heroTitle) {
     heroTitle.innerHTML = `${t("heroTitleBefore")}<span>${t("heroTitleAccent")}</span>`;
   }
   setText(".hero-sub", t("heroSub"));
-  setText("#btn-start-quiz", t("btnFindDog"));
-
-  const pills = document.querySelectorAll(".hero-chips .hero-mini-pill");
-  if (pills.length >= 3) {
-    pills[0].textContent = t("pill1");
-    pills[1].textContent = t("pill2");
-    pills[2].textContent = t("pill3");
-  }
+  setText(".inline-q1-free", t("quizTipNoSignup"));
 
   setText(".how-section .section-heading", t("howHeading"));
   const howCards = document.querySelectorAll(".how-card");
@@ -256,17 +248,17 @@ function showView(viewName) {
 /* ---------- Landing ---------- */
 
 function renderLandingRoster() {
-  const thumbRow = document.getElementById("showcase-thumbs");
+  const parade = document.getElementById("landing-dog-parade");
   const rosterGrid = document.getElementById("roster-grid");
   const locDogs = getLocalizedDogs();
 
-  if (thumbRow) {
-    thumbRow.innerHTML = locDogs
+  if (parade) {
+    parade.innerHTML = locDogs
       .map(
         (dog, i) => `
-      <button type="button" class="thumb-btn ${i === showcaseIdx ? "is-selected" : ""}" data-idx="${i}" aria-label="${dog.name}, ${dog.breed}">
-        ${getDogSvg(dog.id, "waiting")}
-      </button>`
+      <div class="parade-tile" title="${dog.name} — ${dog.breed}">
+        ${getDogSvg(dog.id, i % 2 === 0 ? "happy" : "waiting")}
+      </div>`
       )
       .join("");
   }
@@ -285,41 +277,79 @@ function renderLandingRoster() {
       .join("");
   }
 
-  selectShowcaseDog(showcaseIdx);
+  renderInlineQ1();
+}
+
+function renderInlineQ1() {
+  const q = getLocalizedQuestion(0);
+  if (!q) return;
+
+  const stepEl = document.getElementById("inline-q1-step");
+  const qEl = document.getElementById("inline-q1-question");
+  const hintEl = document.getElementById("inline-q1-hint");
+  const listEl = document.getElementById("inline-q1-options");
+
+  if (stepEl) stepEl.textContent = t("quizStep", { n: 1, total: QUESTIONS.length });
+  if (qEl) qEl.textContent = q.prompt;
+  if (hintEl) hintEl.textContent = q.hint;
+  if (listEl) {
+    listEl.innerHTML = q.options
+      .map(
+        (opt, idx) => `
+      <button type="button" class="option-btn" data-inline-opt="${idx}">
+        <span class="option-key">${idx + 1}</span>
+        <span class="option-text">
+          <span class="option-label">${opt.label}</span>
+          <span class="option-sub">${opt.sub}</span>
+        </span>
+      </button>`
+      )
+      .join("");
+  }
+}
+
+function selectInlineQ1(optIndex) {
+  const baseQ = QUESTIONS[0];
+  if (isAdvancingInline || !baseQ || !baseQ.options[optIndex]) return;
+  isAdvancingInline = true;
+
+  document.querySelectorAll("#inline-q1-options .option-btn").forEach((b, i) => {
+    b.classList.toggle("is-selected", i === optIndex);
+  });
+
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.answerIndices = Array(QUESTIONS.length).fill(null);
+  state.usedReroll = false;
+  state.showingRunnerUp = false;
+  state.chosenName = null;
+  state.answers[0] = baseQ.options[optIndex];
+  state.answerIndices[0] = optIndex;
+  state.qIndex = 1;
+  saveState();
+  trackEvent("event/quiz-started", "Quiz started");
+
+  setTimeout(() => {
+    renderQuestion();
+    showView("quiz");
+    isAdvancingInline = false;
+  }, 150);
 }
 
 function initLanding() {
-  const thumbRow = document.getElementById("showcase-thumbs");
-  if (thumbRow) {
-    thumbRow.addEventListener("click", (e) => {
-      const btn = e.target.closest(".thumb-btn");
-      if (!btn) return;
-      selectShowcaseDog(Number(btn.dataset.idx));
-    });
-  }
   renderLandingRoster();
   syncLandingResumeBtn();
 }
 
-function selectShowcaseDog(idx) {
-  showcaseIdx = idx;
-  const dog = getLocalizedDog(DOGS[idx] || DOGS[0]);
-  document.getElementById("hero-dog-stage").innerHTML = getDogSvg(dog.id, "happy");
-  document.getElementById("hero-speech-bubble").textContent = `${dog.name}: “${dog.bubbleQuote}”`;
-  setDogPopTheme(dog);
-
-  document.querySelectorAll(".thumb-btn").forEach((b, i) => {
-    b.classList.toggle("is-selected", i === idx);
-  });
-}
-
 function syncLandingResumeBtn() {
+  const row = document.getElementById("resume-dog-row");
   const btn = document.getElementById("btn-resume-dog");
   if (!btn) return;
   if (state.adopted) {
+    if (row) row.hidden = false;
     btn.hidden = false;
     btn.textContent = t("btnResumeDog", { name: state.adopted.customName });
   } else {
+    if (row) row.hidden = true;
     btn.hidden = true;
   }
 }
@@ -777,19 +807,42 @@ function bindEvents() {
     handleLanguageChange(e.target.value);
   });
 
-  document.getElementById("brand-btn").addEventListener("click", () => showView("landing"));
-  document.getElementById("nav-quiz").addEventListener("click", startQuiz);
+  document.getElementById("brand-btn").addEventListener("click", () => {
+    renderInlineQ1();
+    showView("landing");
+  });
+  document.getElementById("nav-quiz").addEventListener("click", () => {
+    if (state.view === "landing") {
+      document.getElementById("inline-q1-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      startQuiz();
+    }
+  });
   document.getElementById("nav-home").addEventListener("click", () => {
     renderHome();
     showView("home");
   });
 
-  document.getElementById("btn-start-quiz").addEventListener("click", startQuiz);
-  document.getElementById("btn-start-quiz-bottom").addEventListener("click", startQuiz);
+  document.getElementById("btn-start-quiz-bottom").addEventListener("click", () => {
+    if (state.view === "landing") {
+      document.getElementById("inline-q1-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      startQuiz();
+    }
+  });
   document.getElementById("btn-resume-dog").addEventListener("click", () => {
     renderHome();
     showView("home");
   });
+
+  const inlineOpts = document.getElementById("inline-q1-options");
+  if (inlineOpts) {
+    inlineOpts.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-inline-opt]");
+      if (!btn) return;
+      selectInlineQ1(Number(btn.dataset.inlineOpt));
+    });
+  }
 
   document.getElementById("options-list").addEventListener("click", (e) => {
     const btn = e.target.closest(".option-btn");
@@ -805,9 +858,15 @@ function bindEvents() {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (state.view !== "quiz") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     const num = Number(e.key);
-    if (num >= 1 && num <= 5) {
+    if (num < 1 || num > 5) return;
+    if (state.view === "landing") {
+      const q1 = QUESTIONS[0];
+      if (q1 && q1.options[num - 1]) selectInlineQ1(num - 1);
+    } else if (state.view === "quiz") {
       const q = QUESTIONS[state.qIndex];
       if (q && q.options[num - 1]) selectOption(num - 1);
     }

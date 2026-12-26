@@ -11,10 +11,9 @@ export default {
   ui: {
     navTakeQuiz: "开始测试",
     heroEyebrow: "虚拟狗狗 · 45秒性格测试",
-    heroTitleBefore: "那只你暂时养不了的狗，",
-    heroTitleAccent: "刚好契合你的真实生活。",
-    heroSub:
-      "这是即将上线的 iOS 与 Android 应用抢先互动预览。专为租房党、忙碌上班族、过敏星人，以及想每天轻松出门散步两次的你设计。",
+    heroTitleBefore: "哪只狗狗会",
+    heroTitleAccent: "“领养”你？",
+    heroSub: "7 个小问题遇见你的虚拟散步狗狗 · 45 秒 · 免费",
     btnFindDog: "寻找我的狗狗",
     btnResumeDog: "看看 {name}",
     pill1: "6只可爱狗狗",
