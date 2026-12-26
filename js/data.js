@@ -4,9 +4,9 @@
 export const TRAITS = ["energy", "morning", "routine", "social", "sass"];
 
 export const REASON_COPY = {
-  no_space: "Zero landlord approval required. Just two walks and a spot on your rug.",
+  no_space: "No landlord approval required. Just two walks and a spot on your rug.",
   no_time: "Built for real schedules — short, honest loops that fit between everything else.",
-  allergies: "All the loyalty by the door. Zero shedding, sneezing, or couch hair.",
+  allergies: "All the loyalty by the door. No shedding, sneezing, or couch hair.",
   not_ready: "Try the daily rhythm before the vet bills and 12-year promise.",
   dreaming: "A gentle way to keep a dog in your mornings again, at your own pace."
 };
@@ -60,7 +60,7 @@ export const QUESTIONS = [
     prompt: "Pick the dog energy you secretly respect most.",
     hint: "First one — trust your gut.",
     options: [
-      { key: "A", label: "Unbothered professional napper", sub: "High comfort, zero hustle", weights: { energy: -2, sass: 1 } },
+      { key: "A", label: "Unbothered professional napper", sub: "High comfort, unbothered pace", weights: { energy: -2, sass: 1 } },
       { key: "B", label: "Enthusiastic optimist who likes everyone", sub: "Treats Tuesdays like holidays", weights: { social: 3, sass: -2 } },
       { key: "C", label: "Weirdly smart, slightly judgmental", sub: "Has strong opinions about your habits", weights: { sass: 3, routine: 1 } },
       { key: "D", label: "Loyal shadow who just wants your routine", sub: "Same door, same time, every day", weights: { routine: 3, social: 0 } }
@@ -105,7 +105,7 @@ export const QUESTIONS = [
     hint: "Be honest about which voice works on you.",
     options: [
       { key: "A", label: "A warm nudge: “No rush, even 10 minutes helps.”", sub: "Kindness beats pressure every time", weights: { sass: -3, routine: 1 } },
-      { key: "B", label: "Dry guilt and dramatic silence across the room", sub: "Gentle judgment works surprisingly well", weights: { sass: 2, routine: 1 } },
+      { key: "B", label: "Dramatic silence and side-eye across the room", sub: "Gentle judgment works surprisingly well", weights: { sass: 2, routine: 1 } },
       { key: "C", label: "Playful chaos: “If you don't move, I will.”", sub: "A little urgency wakes me up", weights: { sass: 3, energy: 2 } },
       { key: "D", label: "Just knowing someone is quietly waiting", sub: "Showing up matters more than pep talks", weights: { sass: -1, routine: 3 } }
     ]
@@ -115,7 +115,7 @@ export const QUESTIONS = [
     prompt: "What's your walking pace when nobody's watching?",
     hint: "Imagine a solo loop around your neighborhood.",
     options: [
-      { key: "A", label: "Stop at every interesting thing; zero hurry", sub: "Time outside matters more than speed", weights: { energy: -2, social: 3 } },
+      { key: "A", label: "Stop at every interesting thing; no hurry", sub: "Time outside matters more than speed", weights: { energy: -2, social: 3 } },
       { key: "B", label: "Steady cruise — enjoy the air, keep moving", sub: "Unhurried, consistent rhythm", weights: { energy: 1, social: 1 } },
       { key: "C", label: "Purposeful stride — point A to point B", sub: "Give me a loop and let me finish it", weights: { energy: 3, social: -2 } },
       { key: "D", label: "One fast burst, then immediately ready to sit", sub: "Short sprint, elite cooldown", weights: { energy: 1, social: -1 }, burst: true }
@@ -200,7 +200,7 @@ export const DOGS = [
     traits: { energy: 1, morning: 2, routine: 3, social: 4, sass: 4 },
     burst: false,
     paceModifier: "sniff",
-    walkVibe: "Short, doable loops built for zero intimidation and high comedy.",
+    walkVibe: "Short, doable loops built for easy wins and high comedy.",
     backstory:
       "Waffles believes hallways are long enough, stairs are rude, and rain is a personal attack. Yet every morning and evening he dutifully waddles to the doormat, because somebody has to keep you from turning into furniture.",
     sniffStops: [
@@ -210,7 +210,7 @@ export const DOGS = [
       "Paused halfway up a gentle curb to review his contract."
     ],
     nudges: {
-      morning: "Even Waffles got up. Your turn — 10 minutes around the block, zero running.",
+      morning: "Even Waffles got up. Your turn — 10 minutes around the block, no running.",
       evening: "Sunset waddle? Waffles is already wheezing with optimism."
     },
     missed: {
@@ -250,7 +250,7 @@ export const DOGS = [
     sniffStops: [
       "Kip spotted a squirrel 80 meters away and drafted a three-step plan. You kept walking.",
       "New turn unlocked. Kip trotted ahead like he owns this block now.",
-      "Clean pace through that whole stretch. Zero hesitation — Kip approves.",
+      "Clean pace through that whole stretch. No hesitation — Kip approves.",
       "Briefly checked the intersection like a crossing guard on double overtime."
     ],
     nudges: {
@@ -281,7 +281,7 @@ export const DOGS = [
     popColor: "#E09B33",
     popSoft: "#FCF0D6",
     collarName: "Sage green",
-    traitChips: ["Pure optimist", "Stick collector", "Zero guilt ever"],
+    traitChips: ["Pure optimist", "Stick collector", "Always cheering"],
     bubbleQuote: "You showed up, so today is already the best day.",
     tagline: "Relentless optimist who thinks you're brilliant.",
     shareHook: "You got adopted by a golden retriever who treats a Tuesday loop around the block like a trip to the beach.",
@@ -332,7 +332,7 @@ export const DOGS = [
     traits: { energy: 3, morning: 2, routine: 4, social: 2, sass: 5 },
     burst: false,
     paceModifier: "standard",
-    walkVibe: "Calm, autonomous loops with dry humor — zero bubbly wellness clichés.",
+    walkVibe: "Calm, autonomous loops with dry humor — skip the bubbly wellness clichés.",
     backstory:
       "Mochi acts like she barely needs you, right up until you miss your regular walk window. She hates being rushed, dislikes fake enthusiasm, and loves people who quietly keep their word day after day.",
     sniffStops: [
@@ -347,7 +347,7 @@ export const DOGS = [
     },
     missed: {
       day1: "Mochi is facing the wall from the far end of the sofa. Classic airplane ears. Still here tomorrow.",
-      day2: "She glanced at the door, then back at you. Zero drama. Ready when you prove you meant it."
+      day2: "She glanced at the door, then back at you. Calm as ever. Ready whenever you lace up."
     },
     waitingLine: "Standing neatly by the door, pretending she just happened to be in the hallway.",
     happyLine: "Tiny dignified nod. You maintained your side of the agreement.",

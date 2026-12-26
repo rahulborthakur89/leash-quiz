@@ -13,7 +13,7 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=8";
+} from "./i18n/index.js?v=9";
 import { matchDogs } from "./quizEngine.js";
 import {
   buildReplyText,
@@ -21,7 +21,7 @@ import {
   canvasToPngBlob,
   downloadCanvasPng,
   renderShareCard
-} from "./shareCard.js?v=8";
+} from "./shareCard.js?v=9";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
