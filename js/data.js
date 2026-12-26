@@ -139,6 +139,7 @@ export const DOGS = [
   {
     id: "barnaby",
     name: "Barnaby",
+    pronounObj: "him",
     altNames: ["Barnaby", "Otis", "Milo"],
     breed: "Senior Beagle",
     age: "9 yrs",
@@ -182,6 +183,7 @@ export const DOGS = [
   {
     id: "waffles",
     name: "Waffles",
+    pronounObj: "him",
     altNames: ["Waffles", "Barney", "Biscuit"],
     breed: "Pug",
     age: "5 yrs",
@@ -225,6 +227,7 @@ export const DOGS = [
   {
     id: "kip",
     name: "Kip",
+    pronounObj: "him",
     altNames: ["Kip", "Scout", "Dash"],
     breed: "Border Collie",
     age: "3 yrs",
@@ -268,6 +271,7 @@ export const DOGS = [
   {
     id: "sunny",
     name: "Sunny",
+    pronounObj: "him",
     altNames: ["Sunny", "Honey", "Clover"],
     breed: "Golden Retriever",
     age: "4 yrs",
@@ -311,6 +315,7 @@ export const DOGS = [
   {
     id: "mochi",
     name: "Mochi",
+    pronounObj: "her",
     altNames: ["Mochi", "Yuzu", "Pepper"],
     breed: "Shiba Inu",
     age: "4 yrs",
@@ -354,6 +359,7 @@ export const DOGS = [
   {
     id: "sable",
     name: "Sable",
+    pronounObj: "her",
     altNames: ["Sable", "Olive", "Junie"],
     breed: "Retired Greyhound",
     age: "6 yrs",

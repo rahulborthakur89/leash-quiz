@@ -50,10 +50,10 @@
     <section id="view-landing" class="view is-active" aria-label="Welcome">
       <div class="hero">
         <div>
-          <span class="hero-eyebrow">45-second adoption quiz</span>
+          <span class="hero-eyebrow">Virtual dog · 45-second quiz</span>
           <h1 class="hero-title">The dog you can’t have yet, <span>matched to real life.</span></h1>
           <p class="hero-sub">
-            For apartment dwellers, busy schedules, allergies, and anyone who wants a joyful reason to step outside twice a day.
+            An interactive preview for our upcoming iOS &amp; Android app. Built for apartment dwellers, busy schedules, allergies, and anyone who wants a joyful reason to step outside twice a day.
           </p>
 
           <div class="hero-cta-row">
@@ -64,7 +64,7 @@
           <div class="hero-chips">
             <span class="hero-mini-pill">6 playful dogs</span>
             <span class="hero-mini-pill">2 scheduled walks</span>
-            <span class="hero-mini-pill">Zero guilt or pet death</span>
+            <span class="hero-mini-pill">Sleepy, never dead</span>
           </div>
         </div>
 
@@ -103,6 +103,24 @@
         <div id="roster-grid" class="roster-grid"></div>
         <div style="text-align: center; margin-top: 32px;">
           <button type="button" class="btn btn-coral btn-lg" id="btn-start-quiz-bottom">Which dog would adopt you?</button>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2 class="section-heading">Quick answers</h2>
+        <div class="faq-grid">
+          <div class="faq-card">
+            <h3>Is this a real dog shelter?</h3>
+            <p>No — Leash is a virtual walking companion inspired by real dog habits, made for people who can’t have a real dog right now.</p>
+          </div>
+          <div class="faq-card">
+            <h3>iPhone or Android?</h3>
+            <p>Both are planned. This web preview lets you meet your dog and try a demo walk before the phone app connects your real steps.</p>
+          </div>
+          <div class="faq-card">
+            <h3>Is the quiz free?</h3>
+            <p>Yes — free, no account needed. Join the waitlist at the end of the quiz for early beta access when the app launches.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -172,7 +190,7 @@
         </article>
 
         <div class="name-picker-wrap">
-          <p class="name-picker-label">The shelter calls him…</p>
+          <p id="name-picker-label" class="name-picker-label">The shelter calls him…</p>
           <div id="name-chips" class="name-chips"></div>
         </div>
 
@@ -188,7 +206,7 @@
         <div id="share-section" class="share-panel-stack">
           <div class="story-card">
             <h3>Your shareable X card</h3>
-            <p style="font-size: 0.9rem;">Generated at 1200×675 so it looks sharp straight in your timeline.</p>
+            <p style="font-size: 0.9rem;">Ready to save and drop straight in your X timeline.</p>
             <div class="share-canvas-wrap">
               <canvas id="share-card-canvas" width="1200" height="675"></canvas>
             </div>
@@ -201,7 +219,7 @@
 
           <div class="story-card">
             <h3>Get the real phone app</h3>
-            <p style="font-size: 0.92rem;">The web quiz can’t read Apple Health or Health Connect yet. Drop your email for the iOS &amp; Android beta.</p>
+            <p style="font-size: 0.92rem;">Want your real daily steps to count? The phone app will connect automatically on iPhone and Android — no manual buttons.</p>
             <div id="waitlist-form-wrap">
               <form id="waitlist-form" class="waitlist-form">
                 <label class="sr-only" for="waitlist-email">Email address</label>
@@ -212,7 +230,7 @@
                 </label>
                 <button type="submit" class="btn btn-coral btn-block">Join the beta waitlist</button>
               </form>
-              <p class="tiny-note">Preview mode: emails save locally in this browser until you connect Formspree or Supabase.</p>
+              <p class="tiny-note">Privacy-first: your step data stays on your phone. Zero ads, zero spam.</p>
             </div>
             <div id="waitlist-done" class="waitlist-success" hidden></div>
           </div>
@@ -306,6 +324,12 @@
           <div id="nudge-preview-slot"></div>
         </div>
 
+        <div id="home-share-card" class="story-card">
+          <h3 id="home-share-title">Share your match or join the beta</h3>
+          <p id="home-share-sub" style="font-size: 0.9rem; margin-bottom: 14px;">Drop your match card on X or leave your email for the real iOS &amp; Android app.</p>
+          <button type="button" class="btn btn-coral btn-sm" id="btn-home-to-share">Open share card &amp; beta list</button>
+        </div>
+
         <div style="text-align: center;">
           <button type="button" class="btn btn-ghost btn-sm" id="btn-new-dog">Match with a different dog</button>
         </div>
@@ -363,7 +387,7 @@
   </main>
 
   <footer class="site-footer">
-    Leash — saves locally in your browser. Zero tracking, zero accounts, zero dead dogs.
+    Leash · Built in public by Rahul. Questions or feedback? Reply to my post on X. Zero accounts, zero dead dogs.
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

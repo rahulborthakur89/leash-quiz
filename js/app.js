@@ -268,6 +268,8 @@ function renderReveal() {
     .join("");
 
   // Shelter name chips
+  const labelEl = document.getElementById("name-picker-label");
+  if (labelEl) labelEl.textContent = `The shelter calls ${dog.pronounObj || "him"}…`;
   const nameOptions = dog.altNames || [dog.name];
   document.getElementById("name-chips").innerHTML = nameOptions
     .map(
@@ -422,6 +424,21 @@ function renderHome() {
 
   document.getElementById("home-milestone-hint").textContent = `Day 7 unlock: ${dog.milestones.day7}.`;
   document.getElementById("nudge-preview-slot").innerHTML = "";
+
+  const shareTitle = document.getElementById("home-share-title");
+  const shareSub = document.getElementById("home-share-sub");
+  const shareBtn = document.getElementById("btn-home-to-share");
+  if (shareTitle && shareSub && shareBtn) {
+    if (state.waitlistEmail) {
+      shareTitle.textContent = `Share ${customName} on X`;
+      shareSub.textContent = `You’re on the beta list! Download ${customName}’s match card to post on your timeline.`;
+      shareBtn.textContent = "Open share card";
+    } else {
+      shareTitle.textContent = `Share ${customName} or join the beta`;
+      shareSub.textContent = `Drop your match card on X or leave your email for the real iOS & Android app.`;
+      shareBtn.textContent = "Open share card & beta list";
+    }
+  }
 }
 
 function simulateMissedDay(days) {
@@ -642,7 +659,19 @@ function bindEvents() {
   // Waitlist (uses Formspree POST when WAITLIST_ENDPOINT is set in js/config.js)
   const waitlistNote = document.querySelector("#waitlist-form-wrap .tiny-note");
   if (waitlistNote && WAITLIST_ENDPOINT) {
-    waitlistNote.textContent = "One email when the iOS & Android beta opens. Zero spam.";
+    waitlistNote.textContent = "Privacy-first: your step data stays on your phone. Zero ads, zero spam.";
+  }
+
+  const homeToShareBtn = document.getElementById("btn-home-to-share");
+  if (homeToShareBtn) {
+    homeToShareBtn.addEventListener("click", () => {
+      if (!state.match) return;
+      renderReveal();
+      showView("reveal");
+      setTimeout(() => {
+        document.getElementById("share-section")?.scrollIntoView({ behavior: "smooth" });
+      }, 120);
+    });
   }
 
   document.getElementById("waitlist-form").addEventListener("submit", async (e) => {

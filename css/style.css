@@ -751,6 +751,39 @@ select {
   margin: 0;
 }
 
+.faq-section {
+  padding-top: 42px;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.faq-card {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.faq-card h3 {
+  font-size: 1.02rem;
+  font-weight: 900;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.faq-card p {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-body);
+  margin: 0;
+  line-height: 1.5;
+}
+
 /* ---------- Quiz View ---------- */
 
 .quiz-shell {
@@ -1598,7 +1631,8 @@ select {
   }
 
   .how-grid,
-  .roster-grid {
+  .roster-grid,
+  .faq-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1606,6 +1640,7 @@ select {
 @media (max-width: 520px) {
   .how-grid,
   .roster-grid,
+  .faq-grid,
   .form-grid {
     grid-template-columns: 1fr;
   }
