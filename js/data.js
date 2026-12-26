@@ -56,15 +56,14 @@ export const BASELINE_PLANS = {
 
 export const QUESTIONS = [
   {
-    id: "reason",
-    prompt: "Why don't you have a dog right now?",
-    hint: "No judgment — this just helps shape your match card.",
+    id: "respect",
+    prompt: "Pick the dog energy you secretly respect most.",
+    hint: "First one — trust your gut.",
     options: [
-      { key: "A", label: "Apartment or landlord says no", sub: "Thin walls, small square footage, lease rules", reason: "no_space" },
-      { key: "B", label: "Busy or unpredictable hours", sub: "Work, commuting, travel, or parenting", reason: "no_time" },
-      { key: "C", label: "Allergies, partner, or roommates", sub: "Not everyone in the house is on board", reason: "allergies" },
-      { key: "D", label: "Not ready for the real-world commitment", sub: "Cost, vet bills, or timing", reason: "not_ready" },
-      { key: "E", label: "Still missing an old dog — or just dreaming", sub: "Not quite ready for the real thing yet", reason: "dreaming" }
+      { key: "A", label: "Unbothered professional napper", sub: "High comfort, zero hustle", weights: { energy: -2, sass: 1 } },
+      { key: "B", label: "Enthusiastic optimist who likes everyone", sub: "Treats Tuesdays like holidays", weights: { social: 3, sass: -2 } },
+      { key: "C", label: "Weirdly smart, slightly judgmental", sub: "Has strong opinions about your habits", weights: { sass: 3, routine: 1 } },
+      { key: "D", label: "Loyal shadow who just wants your routine", sub: "Same door, same time, every day", weights: { routine: 3, social: 0 } }
     ]
   },
   {
@@ -123,14 +122,15 @@ export const QUESTIONS = [
     ]
   },
   {
-    id: "respect",
-    prompt: "Pick the dog energy you secretly respect most.",
-    hint: "Last one — trust your gut.",
+    id: "reason",
+    prompt: "Why don't you have a dog right now?",
+    hint: "Last one — no judgment, this just shapes your match card.",
     options: [
-      { key: "A", label: "Unbothered professional napper", sub: "High comfort, zero hustle", weights: { energy: -2, sass: 1 } },
-      { key: "B", label: "Enthusiastic optimist who likes everyone", sub: "Treats Tuesdays like holidays", weights: { social: 3, sass: -2 } },
-      { key: "C", label: "Weirdly smart, slightly judgmental", sub: "Has strong opinions about your habits", weights: { sass: 3, routine: 1 } },
-      { key: "D", label: "Loyal shadow who just wants your routine", sub: "Same door, same time, every day", weights: { routine: 3, social: 0 } }
+      { key: "A", label: "Apartment or landlord says no", sub: "Thin walls, small square footage, lease rules", reason: "no_space" },
+      { key: "B", label: "Busy or unpredictable hours", sub: "Work, commuting, travel, or parenting", reason: "no_time" },
+      { key: "C", label: "Allergies, partner, or roommates", sub: "Not everyone in the house is on board", reason: "allergies" },
+      { key: "D", label: "Not ready for the real-world commitment", sub: "Cost, vet bills, or timing", reason: "not_ready" },
+      { key: "E", label: "Still missing an old dog — or just dreaming", sub: "Already have one, or just here for the vibe", reason: "dreaming" }
     ]
   }
 ];

@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js?v=7";
-import frPack from "./fr.js?v=7";
-import zhPack from "./zh.js?v=7";
+import esPack from "./es.js?v=8";
+import frPack from "./fr.js?v=8";
+import zhPack from "./zh.js?v=8";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -13,10 +13,11 @@ const PACKS = { fr: frPack, es: esPack, zh: zhPack };
 
 export const EN_UI = {
   navTakeQuiz: "Take quiz",
+  heroBrandLine: "Leash — the virtual dog that gets you walking",
   heroEyebrow: "Virtual dog · 45-second quiz",
   heroTitleBefore: "Which dog would ",
   heroTitleAccent: "adopt you?",
-  heroSub: "Meet your virtual walking buddy in 7 quick questions · 45 sec · Free",
+  heroSub: "7 quick questions · 45 sec · Free",
   btnFindDog: "Find my dog",
   btnResumeDog: "Check on {name}",
   pill1: "6 playful dogs",
@@ -57,16 +58,31 @@ export const EN_UI = {
   btnReroll: "Hmm, see another match (1 re-roll)",
   linkShareCard: "See my shareable result card",
   btnRetake: "Retake the quiz",
-  shareTitle: "Reply or share your match",
-  shareSub: "Copy a quick reply for X or save your 1200×675 card to attach.",
+  shareTitle: "Share your match anywhere",
+  shareSub: "Send your dog card to iMessage, WhatsApp, Instagram, Facebook, Threads, X — or save the PNG.",
+  btnShareCard: "Share card",
   btnDownloadPng: "Download PNG",
   btnCopyText: "Copy text",
   btnCopyReply: "Copy my dog reply",
+  btnCopyReplyShort: "Copy reply",
+  btnCopyLink: "Copy link",
   btnCopied: "Copied ✓",
   replyFallbackLabel: "Clipboard blocked here — tap & copy your reply:",
   btnPostX: "Post on X",
+  stage2Eyebrow: "Coming next · iOS & Android",
+  stage2Heading: "Coming in the phone app",
+  stage2Sub: "This web preview lets you meet your dog and try a demo walk. The real phone app brings them to life automatically:",
+  stage2Item1Title: "Automatic real steps",
+  stage2Item1Body: "Connects to Apple Health & Health Connect. No manual buttons, no leaving the app open.",
+  stage2Item2Title: "Morning & evening reminders",
+  stage2Item2Body: "Gentle leash nudges right at your chosen walk times.",
+  stage2Item3Title: "A bond that grows",
+  stage2Item3Body: "Streaks, milestones, and new sniff-stop stories as you show up.",
+  stage2Item4Title: "Private & cozy by default",
+  stage2Item4Body: "Your step data stays on your phone. Zero ads, sleepy — never dead.",
+  stage2Cta: "Meet your dog & join early beta",
   waitlistTitle: "Get the real phone app",
-  waitlistSub: "Want your real daily steps to count? The phone app will connect automatically on iPhone and Android — no manual buttons.",
+  waitlistSub: "Want your real daily steps to count? Leave your email for early iOS & Android beta access.",
   waitlistPlaceholder: "you@example.com",
   waitlistCheck: "Yes, notify me by email when the iOS & Android app officially launches.",
   waitlistBtn: "Join the beta waitlist",
@@ -107,11 +123,11 @@ export const EN_UI = {
   btnSimMiss2: "Miss 2+ days",
   btnResetDay: "Reset day",
   nudgeNow: "now",
-  homeShareTitleWait: "Share {name} or join the beta",
-  homeShareSubWait: "Drop your match card on X or leave your email for the real iOS & Android app.",
-  homeShareBtnWait: "Open share card & beta list",
-  homeShareTitleDone: "Share {name} on X",
-  homeShareSubDone: "You’re on the beta list! Download {name}’s match card to post on your timeline.",
+  homeShareTitleWait: "Want {name} on your real phone?",
+  homeShareSubWait: "This web preview is just a taste. The iOS & Android app turns your real steps into daily walks:",
+  homeShareBtnWait: "Open share card",
+  homeShareTitleDone: "Share {name} anywhere",
+  homeShareSubDone: "You’re on the beta list! Save or share {name}’s card with friends on any app.",
   homeShareBtnDone: "Open share card",
   btnNewDog: "Match with a different dog",
   walkPreviewBadge: "Walk preview",
@@ -126,11 +142,14 @@ export const EN_UI = {
   btnDemo500: "+500 steps",
   btnDemoSniff: "Sniff stop",
   btnDemoFinish: "Finish walk",
-  footer: "Leash · Built in public by Rahul. Questions or feedback? Reply to my post on X. Zero accounts, zero dead dogs.",
+  footer: "Leash · Built in public by Rahul. Zero accounts, zero ads, zero dead dogs.",
   toastReroll: "Meet your runner-up match!",
   toastDownload: "Share card downloaded (1200×675 PNG)!",
-  toastCopied: "Reply copied — paste it in the X thread!",
+  toastCopied: "Reply copied — paste it anywhere!",
   toastCopyFail: "Clipboard blocked — copy your reply from the box below.",
+  toastLinkCopied: "Quiz link copied — share it in any app!",
+  toastShareDone: "Shared! Thanks for spreading Leash.",
+  toastShareFallback: "Card saved & text copied — paste it in your favorite app!",
   toastInvalidEmail: "Please enter a valid email.",
   toastWaitlistErr: "Couldn’t reach waitlist — please try again.",
   toastWaitlistOk: "You’re on the beta list!",
@@ -249,8 +268,8 @@ export function setLang(lang) {
 }
 
 export function getMetaTitle() {
-  if (currentLang === "en") return "Leash — Which dog would adopt you?";
-  return PACKS[currentLang]?.meta?.title || "Leash — Which dog would adopt you?";
+  if (currentLang === "en") return "Leash — The virtual dog that gets you walking";
+  return PACKS[currentLang]?.meta?.title || "Leash — The virtual dog that gets you walking";
 }
 
 export function t(key, vars = {}) {

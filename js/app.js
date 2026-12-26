@@ -13,18 +13,26 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=7";
+} from "./i18n/index.js?v=8";
 import { matchDogs } from "./quizEngine.js";
-import { buildReplyText, buildShareCaption, downloadCanvasPng, renderShareCard } from "./shareCard.js?v=7";
+import {
+  buildReplyText,
+  buildShareCaption,
+  canvasToPngBlob,
+  downloadCanvasPng,
+  renderShareCard
+} from "./shareCard.js?v=8";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
 const SRC_KEY = "leash_mvp_src_v1";
+const QUIZ_VERSION = 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * 100;
 
 const PAW_SVG = `<svg class="paw-bullet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="9" r="2.3"/><circle cx="12" cy="5.8" r="2.3"/><circle cx="17.5" cy="9" r="2.3"/><path d="M12 11.4c-3.1 0-5.8 2.4-5.8 5.2 0 1.8 1.5 3.1 3.4 3.1 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.9 0 3.4-1.3 3.4-3.1 0-2.8-2.7-5.2-5.8-5.2z"/></svg>`;
 
 const defaultState = () => ({
+  quizVersion: QUIZ_VERSION,
   view: "landing",
   answers: Array(QUESTIONS.length).fill(null),
   answerIndices: Array(QUESTIONS.length).fill(null),
@@ -54,10 +62,21 @@ function trackCampaignEvent(suffix, title) {
   }
 }
 
+function getPublicShareUrl() {
+  const base = PUBLIC_SITE_URL || (window.location.protocol.startsWith("http") ? `${window.location.origin}${window.location.pathname}` : "");
+  if (!base) return "";
+  const lang = getLang();
+  if (lang && lang !== "en") {
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}lang=${encodeURIComponent(lang)}`;
+  }
+  return base;
+}
+
 function resetCopyButton(btn) {
   if (!btn) return;
   clearTimeout(copyResetTimers.get(btn));
-  btn.textContent = t("btnCopyReply");
+  btn.textContent = t("btnCopyReplyShort");
   btn.classList.remove("is-copied");
 }
 
@@ -178,11 +197,84 @@ async function handleCopyReply({ btn, fallbackWrap, fallbackInput, placement }) 
   }
 }
 
+async function handleNativeShare(placement) {
+  const choice = getCurrentMatchChoice();
+  if (!choice) return;
+  const name = getActiveDisplayName(choice.dog);
+  const url = getPublicShareUrl();
+  const replyText = buildReplyText(choice, name);
+  const fullText = url ? `${replyText}\n${url}` : replyText;
+  const canvas = document.getElementById("share-card-canvas");
+
+  if (typeof navigator.share === "function") {
+    try {
+      let sharedWithFile = false;
+      if (canvas && typeof navigator.canShare === "function") {
+        try {
+          const blob = await canvasToPngBlob(canvas);
+          const file = new File([blob], `leash-match-${choice.dog.id}-${getLang()}.png`, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "Leash", text: fullText });
+            sharedWithFile = true;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          // Fall through to text/URL share
+        }
+      }
+      if (!sharedWithFile) {
+        await navigator.share({ title: "Leash", text: replyText, url });
+      }
+      showToast(t("toastShareDone"));
+      trackEvent("event/native-share", `Native share (${choice.dog.id}, ${getLang()}, ${placement})`);
+      trackCampaignEvent("native-share", `Native share (${activeCampaignSrc}, ${placement})`);
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      // Fall through to graceful desktop/blocked fallback
+    }
+  }
+
+  if (canvas) {
+    try {
+      downloadCanvasPng(canvas, `leash-match-${choice.dog.id}-${getLang()}.png`);
+    } catch {
+      // Ignore download failure
+    }
+  }
+  await copyTextRobust(fullText);
+  showToast(t("toastShareFallback"));
+  trackEvent("event/native-share-fallback", `Share fallback (${choice.dog.id}, ${getLang()}, ${placement})`);
+  trackCampaignEvent("native-share-fallback", `Share fallback (${activeCampaignSrc}, ${placement})`);
+}
+
+async function handleCopyLink() {
+  const url = getPublicShareUrl();
+  if (!url) return;
+  const ok = await copyTextRobust(url);
+  if (ok) {
+    showToast(t("toastLinkCopied"));
+    trackEvent("event/link-copied", `Link copied (${getLang()})`);
+    trackCampaignEvent("link-copied", `Link copied (${activeCampaignSrc})`);
+  } else {
+    showToast(t("toastCopyFail"));
+  }
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    return { ...defaultState(), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState(), ...parsed };
+    if (parsed.quizVersion !== QUIZ_VERSION) {
+      merged.quizVersion = QUIZ_VERSION;
+      merged.answers = Array(QUESTIONS.length).fill(null);
+      merged.answerIndices = Array(QUESTIONS.length).fill(null);
+      merged.qIndex = 0;
+      if (merged.view === "quiz") merged.view = "landing";
+    }
+    return merged;
   } catch {
     return defaultState();
   }
@@ -251,6 +343,7 @@ function applyStaticTranslations() {
   };
 
   setText("#nav-quiz", t("navTakeQuiz"));
+  setText(".hero-brand-line", t("heroBrandLine"));
   const heroTitle = document.querySelector(".hero-title");
   if (heroTitle) {
     heroTitle.innerHTML = `${t("heroTitleBefore")}<span>${t("heroTitleAccent")}</span>`;
@@ -267,6 +360,33 @@ function applyStaticTranslations() {
     howCards[1].querySelector("p").textContent = t("how2Body");
     howCards[2].querySelector("h3").textContent = t("how3Title");
     howCards[2].querySelector("p").textContent = t("how3Body");
+  }
+
+  setText(".stage2-eyebrow", t("stage2Eyebrow"));
+  setText(".stage2-section .section-heading", t("stage2Heading"));
+  setText(".stage2-sub", t("stage2Sub"));
+  const s2Cards = document.querySelectorAll(".stage2-card");
+  if (s2Cards.length >= 4) {
+    s2Cards[0].querySelector("h3").textContent = t("stage2Item1Title");
+    s2Cards[0].querySelector("p").textContent = t("stage2Item1Body");
+    s2Cards[1].querySelector("h3").textContent = t("stage2Item2Title");
+    s2Cards[1].querySelector("p").textContent = t("stage2Item2Body");
+    s2Cards[2].querySelector("h3").textContent = t("stage2Item3Title");
+    s2Cards[2].querySelector("p").textContent = t("stage2Item3Body");
+    s2Cards[3].querySelector("h3").textContent = t("stage2Item4Title");
+    s2Cards[3].querySelector("p").textContent = t("stage2Item4Body");
+  }
+  setText("#btn-stage2-cta", t("stage2Cta"));
+
+  const miniBullets = [
+    t("stage2Item1Title"),
+    t("stage2Item2Title"),
+    t("stage2Item3Title"),
+    t("stage2Item4Title")
+  ];
+  for (const listId of ["reveal-stage2-list", "home-stage2-list"]) {
+    const ul = document.getElementById(listId);
+    if (ul) ul.innerHTML = miniBullets.map((item) => `<li>${item}</li>`).join("");
   }
 
   setText(".roster-section .section-heading", t("rosterHeading"));
@@ -302,18 +422,26 @@ function applyStaticTranslations() {
     shareCards[1].querySelector("h3").textContent = t("waitlistTitle");
     shareCards[1].querySelector("p").textContent = t("waitlistSub");
   }
+  setText("#btn-native-share-top", t("btnShareCard"));
+  setText("#btn-native-share", t("btnShareCard"));
   setText("#btn-download-card", t("btnDownloadPng"));
   resetCopyButton(document.getElementById("btn-copy-reply-top"));
   resetCopyButton(document.getElementById("btn-copy-caption"));
   setText("#reply-fallback-top-label", t("replyFallbackLabel"));
   setText("#reply-fallback-label", t("replyFallbackLabel"));
+  setText("#btn-copy-link", t("btnCopyLink"));
   setText("#btn-post-x", t("btnPostX"));
 
-  const emailInput = document.getElementById("waitlist-email");
-  if (emailInput) emailInput.placeholder = t("waitlistPlaceholder");
-  setText(".waitlist-check span", t("waitlistCheck"));
-  setText('#waitlist-form button[type="submit"]', t("waitlistBtn"));
-  setText("#waitlist-form-wrap .tiny-note", t("waitlistPrivacy"));
+  for (const [inputId, formId, privacyId] of [
+    ["waitlist-email", "waitlist-form", "waitlist-form-wrap"],
+    ["home-waitlist-email", "home-waitlist-form", "home-waitlist-form-wrap"]
+  ]) {
+    const emailInput = document.getElementById(inputId);
+    if (emailInput) emailInput.placeholder = t("waitlistPlaceholder");
+    setText(`#${formId} .waitlist-check span`, t("waitlistCheck"));
+    setText(`#${formId} button[type="submit"]`, t("waitlistBtn"));
+    setText(`#${privacyId} .tiny-note`, t("waitlistPrivacy"));
+  }
 
   setText(".adopt-heading", t("adoptHeading"));
   setText(".adopt-sub", t("adoptSub"));
@@ -383,6 +511,7 @@ function showView(viewName) {
     if (state.adopted) navHome.textContent = state.adopted.customName;
   }
   if (navQuiz) {
+    navQuiz.hidden = viewName === "landing";
     navQuiz.classList.toggle("is-active", viewName === "quiz" || viewName === "reveal");
   }
 
@@ -814,15 +943,29 @@ function renderHome() {
   const shareTitle = document.getElementById("home-share-title");
   const shareSub = document.getElementById("home-share-sub");
   const shareBtn = document.getElementById("btn-home-to-share");
+  const homeStage2List = document.getElementById("home-stage2-list");
+  const homeFormWrap = document.getElementById("home-waitlist-form-wrap");
+  const homeDoneWrap = document.getElementById("home-waitlist-done");
   if (shareTitle && shareSub && shareBtn) {
     if (state.waitlistEmail) {
       shareTitle.textContent = t("homeShareTitleDone", { name: customName });
       shareSub.textContent = t("homeShareSubDone", { name: customName });
       shareBtn.textContent = t("homeShareBtnDone");
+      if (homeStage2List) homeStage2List.hidden = true;
+      if (homeFormWrap) homeFormWrap.hidden = true;
+      if (homeDoneWrap) {
+        homeDoneWrap.hidden = false;
+        homeDoneWrap.textContent = state.waitlistNotify
+          ? t("waitlistDoneYes", { email: state.waitlistEmail, name: customName })
+          : t("waitlistDoneNo", { email: state.waitlistEmail, name: customName });
+      }
     } else {
       shareTitle.textContent = t("homeShareTitleWait", { name: customName });
       shareSub.textContent = t("homeShareSubWait");
       shareBtn.textContent = t("homeShareBtnWait");
+      if (homeStage2List) homeStage2List.hidden = false;
+      if (homeFormWrap) homeFormWrap.hidden = false;
+      if (homeDoneWrap) homeDoneWrap.hidden = true;
     }
   }
 }
@@ -1062,6 +1205,30 @@ function bindEvents() {
   document.getElementById("btn-retake").addEventListener("click", startQuiz);
   document.getElementById("btn-adopt-cta").addEventListener("click", openAdopt);
 
+  const stage2Cta = document.getElementById("btn-stage2-cta");
+  if (stage2Cta) {
+    stage2Cta.addEventListener("click", () => {
+      if (state.view === "landing") {
+        document.getElementById("inline-q1-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        startQuiz();
+      }
+    });
+  }
+
+  const nativeShareTop = document.getElementById("btn-native-share-top");
+  if (nativeShareTop) {
+    nativeShareTop.addEventListener("click", () => handleNativeShare("top"));
+  }
+  const nativeShareBot = document.getElementById("btn-native-share");
+  if (nativeShareBot) {
+    nativeShareBot.addEventListener("click", () => handleNativeShare("share-card"));
+  }
+  const copyLinkBtn = document.getElementById("btn-copy-link");
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", handleCopyLink);
+  }
+
   document.getElementById("btn-download-card").addEventListener("click", () => {
     const choice = getCurrentMatchChoice();
     if (!choice) return;
@@ -1095,7 +1262,7 @@ function bindEvents() {
   document.getElementById("btn-post-x").addEventListener("click", () => {
     const choice = getCurrentMatchChoice();
     if (!choice) return;
-    const url = PUBLIC_SITE_URL || (window.location.protocol.startsWith("http") ? window.location.origin : "");
+    const url = getPublicShareUrl();
     const text = buildShareCaption(choice, getActiveDisplayName(choice.dog), url);
     trackEvent("event/post-x-clicked", `Post on X (${choice.dog.id}, ${getLang()})`);
     trackCampaignEvent("post-x", `Post on X (${activeCampaignSrc})`);
@@ -1114,12 +1281,12 @@ function bindEvents() {
     });
   }
 
-  document.getElementById("waitlist-form").addEventListener("submit", async (e) => {
+  async function submitWaitlistForm(e, emailInputId, notifyInputId, surface) {
     e.preventDefault();
     const form = e.currentTarget;
     const submitBtn = form.querySelector('button[type="submit"]');
-    const email = document.getElementById("waitlist-email").value.trim();
-    const notifyOnLaunch = Boolean(document.getElementById("waitlist-notify")?.checked);
+    const email = document.getElementById(emailInputId).value.trim();
+    const notifyOnLaunch = Boolean(document.getElementById(notifyInputId)?.checked);
     if (!email || !email.includes("@")) {
       showToast(t("toastInvalidEmail"));
       return;
@@ -1130,9 +1297,10 @@ function bindEvents() {
       email,
       notifyOnLaunch,
       lang: getLang(),
-      dog: choice?.dog?.id || null,
-      chosenName: choice ? getActiveDisplayName(choice.dog) : null,
+      dog: choice?.dog?.id || state.adopted?.dogId || null,
+      chosenName: state.adopted?.customName || (choice ? getActiveDisplayName(choice.dog) : null),
       campaignSrc: activeCampaignSrc || null,
+      waitlistSurface: surface,
       source: "leash-quiz-stage-a",
       submittedAt: new Date().toISOString()
     };
@@ -1171,11 +1339,22 @@ function bindEvents() {
     } catch {
       // Ignore
     }
-    renderReveal();
-    trackEvent("event/waitlist-submitted", notifyOnLaunch ? `Waitlist (${getLang()}, opt-in)` : `Waitlist (${getLang()}, no email)`);
-    trackCampaignEvent("waitlist", `Waitlist (${activeCampaignSrc})`);
+    if (state.match) renderReveal();
+    if (state.adopted) renderHome();
+    trackEvent("event/waitlist-submitted", notifyOnLaunch ? `Waitlist (${getLang()}, ${surface}, opt-in)` : `Waitlist (${getLang()}, ${surface}, no email)`);
+    trackCampaignEvent("waitlist", `Waitlist (${activeCampaignSrc}, ${surface})`);
     showToast(WAITLIST_ENDPOINT ? t("toastWaitlistOk") : t("toastWaitlistLocal"));
+  }
+
+  document.getElementById("waitlist-form").addEventListener("submit", (e) => {
+    submitWaitlistForm(e, "waitlist-email", "waitlist-notify", "reveal");
   });
+  const homeWaitlistForm = document.getElementById("home-waitlist-form");
+  if (homeWaitlistForm) {
+    homeWaitlistForm.addEventListener("submit", (e) => {
+      submitWaitlistForm(e, "home-waitlist-email", "home-waitlist-notify", "home");
+    });
+  }
 
   document.getElementById("adopt-name-input").addEventListener("input", updateAdoptPledge);
   document.getElementById("adopt-form").addEventListener("submit", confirmAdoption);

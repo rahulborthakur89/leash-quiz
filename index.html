@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leash — Which dog would adopt you?</title>
-  <meta name="description" content="The dog you can't have yet, matched to the life you actually live. Take the 45-second quiz to meet your daily walking buddy." />
-  <meta property="og:title" content="Leash — Which dog would adopt you?" />
-  <meta property="og:description" content="The dog you can't have yet, matched to the life you actually live. 7 questions, 6 playful dogs, two daily walks." />
+  <title>Leash — The virtual dog that gets you walking</title>
+  <meta name="description" content="Leash — the virtual dog that gets you walking. Which dog would adopt you? Take the 45-second quiz to meet your daily walking buddy." />
+  <meta property="og:title" content="Leash — The virtual dog that gets you walking" />
+  <meta property="og:description" content="Which dog would adopt you? 7 quick questions, 6 playful dogs, two daily walks. Try the free quiz &amp; join early beta for iOS &amp; Android." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rahulborthakur89.github.io/leash-quiz/" />
   <meta property="og:image" content="https://rahulborthakur89.github.io/leash-quiz/assets/og-banner.png" />
@@ -14,14 +14,14 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Leash — Which dog would adopt you? Featuring 6 playful illustrated dogs on a warm cream background." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Leash — Which dog would adopt you?" />
-  <meta name="twitter:description" content="The dog you can't have yet, matched to the life you actually live. Take the 45-second quiz." />
+  <meta name="twitter:title" content="Leash — The virtual dog that gets you walking" />
+  <meta name="twitter:description" content="Which dog would adopt you? 7 quick questions, 6 playful dogs, two daily walks." />
   <meta name="twitter:image" content="https://rahulborthakur89.github.io/leash-quiz/assets/og-banner.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23214132'/%3E%3Ccircle cx='10.5' cy='12.5' r='2.5' fill='%23eab03e'/%3E%3Ccircle cx='16' cy='9.2' r='2.5' fill='%23eab03e'/%3E%3Ccircle cx='21.5' cy='12.5' r='2.5' fill='%23eab03e'/%3E%3Cpath d='M16 15.2c-3.4 0-6.2 2.7-6.2 5.7 0 2 1.7 3.4 3.7 3.4 1 0 1.8-.4 2.5-.4s1.5.4 2.5.4c2 0 3.7-1.4 3.7-3.4 0-3-2.8-5.7-6.2-5.7z' fill='%23eab03e'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
   <script data-goatcounter="https://leash.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -57,8 +57,9 @@
     <section id="view-landing" class="view is-active" aria-label="Welcome">
       <div class="quiz-hero">
         <div id="landing-dog-parade" class="dog-parade" aria-label="Meet the 6 dogs"></div>
+        <p class="hero-brand-line">Leash — the virtual dog that gets you walking</p>
         <h1 class="hero-title">Which dog would <span>adopt you?</span></h1>
-        <p class="hero-sub">Meet your virtual walking buddy in 7 quick questions · 45 sec · Free</p>
+        <p class="hero-sub">7 quick questions · 45 sec · Free</p>
 
         <div id="resume-dog-row" class="resume-dog-row" hidden>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-resume-dog">Check on my dog</button>
@@ -96,6 +97,33 @@
             <h3>Sleepy, never dead</h3>
             <p>Miss a day and he sighs on the couch or curls into a bagel. Zero punishment, always happy to try again.</p>
           </div>
+        </div>
+      </div>
+
+      <div class="stage2-section">
+        <span class="stage2-eyebrow">Coming next · iOS &amp; Android</span>
+        <h2 class="section-heading">Coming in the phone app</h2>
+        <p class="stage2-sub">This web preview lets you meet your dog and try a demo walk. The real phone app brings them to life automatically:</p>
+        <div class="stage2-grid">
+          <div class="stage2-card">
+            <h3>Automatic real steps</h3>
+            <p>Connects to Apple Health &amp; Health Connect. No manual buttons, no leaving the app open.</p>
+          </div>
+          <div class="stage2-card">
+            <h3>Morning &amp; evening reminders</h3>
+            <p>Gentle leash nudges right at your chosen walk times.</p>
+          </div>
+          <div class="stage2-card">
+            <h3>A bond that grows</h3>
+            <p>Streaks, milestones, and new sniff-stop stories as you show up.</p>
+          </div>
+          <div class="stage2-card">
+            <h3>Private &amp; cozy by default</h3>
+            <p>Your step data stays on your phone. Zero ads, sleepy — never dead.</p>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 22px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-stage2-cta">Meet your dog &amp; join early beta</button>
         </div>
       </div>
 
@@ -178,7 +206,8 @@
           <div id="reveal-trait-chips" class="trait-chips"></div>
           <span id="reroll-note" class="reroll-note" hidden></span>
           <div class="reveal-quick-reply">
-            <button type="button" class="btn btn-secondary btn-sm btn-copy-reply" id="btn-copy-reply-top">Copy my dog reply</button>
+            <button type="button" class="btn btn-primary btn-sm btn-native-share" id="btn-native-share-top">Share card</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-reply" id="btn-copy-reply-top">Copy reply</button>
           </div>
           <div id="reply-fallback-top-wrap" class="reply-fallback reply-fallback-top" hidden>
             <label class="reply-fallback-label" for="reply-fallback-top-input" id="reply-fallback-top-label">Clipboard blocked here — tap &amp; copy your reply:</label>
@@ -213,14 +242,18 @@
 
         <div id="share-section" class="share-panel-stack">
           <div class="story-card">
-            <h3>Reply or share your match</h3>
-            <p style="font-size: 0.9rem;">Copy a quick reply for X or save your 1200×675 card to attach.</p>
+            <h3>Share your match anywhere</h3>
+            <p style="font-size: 0.9rem;">Send your dog card to iMessage, WhatsApp, Instagram, Facebook, Threads, X — or save the PNG.</p>
             <div class="share-canvas-wrap">
               <canvas id="share-card-canvas" width="1200" height="675"></canvas>
             </div>
             <div class="share-btns">
-              <button type="button" class="btn btn-primary btn-sm btn-copy-reply" id="btn-copy-caption">Copy my dog reply</button>
+              <button type="button" class="btn btn-primary btn-sm btn-native-share" id="btn-native-share">Share card</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-copy-reply" id="btn-copy-caption">Copy reply</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-download-card">Download PNG</button>
+            </div>
+            <div class="share-links-row">
+              <button type="button" class="btn btn-ghost btn-sm share-btn-secondary" id="btn-copy-link">Copy link</button>
               <button type="button" class="btn btn-ghost btn-sm share-btn-secondary" id="btn-post-x">Post on X</button>
             </div>
             <div id="reply-fallback-wrap" class="reply-fallback" hidden>
@@ -231,7 +264,13 @@
 
           <div class="story-card">
             <h3>Get the real phone app</h3>
-            <p style="font-size: 0.92rem;">Want your real daily steps to count? The phone app will connect automatically on iPhone and Android — no manual buttons.</p>
+            <p style="font-size: 0.92rem;">Want your real daily steps to count? Leave your email for early iOS &amp; Android beta access.</p>
+            <ul class="stage2-mini-list" id="reveal-stage2-list">
+              <li>Automatic real steps (Apple Health &amp; Health Connect)</li>
+              <li>Morning &amp; evening leash reminders</li>
+              <li>Streaks, milestones &amp; new sniff-stop stories</li>
+              <li>Private on your phone · Zero ads · Sleepy, never dead</li>
+            </ul>
             <div id="waitlist-form-wrap">
               <form id="waitlist-form" class="waitlist-form">
                 <label class="sr-only" for="waitlist-email">Email address</label>
@@ -337,9 +376,30 @@
         </div>
 
         <div id="home-share-card" class="story-card">
-          <h3 id="home-share-title">Share your match or join the beta</h3>
-          <p id="home-share-sub" style="font-size: 0.9rem; margin-bottom: 14px;">Drop your match card on X or leave your email for the real iOS &amp; Android app.</p>
-          <button type="button" class="btn btn-coral btn-sm" id="btn-home-to-share">Open share card &amp; beta list</button>
+          <h3 id="home-share-title">Want your dog on your real phone?</h3>
+          <p id="home-share-sub" style="font-size: 0.9rem;">This web preview is just a taste. The iOS &amp; Android app turns your real steps into daily walks:</p>
+          <ul class="stage2-mini-list" id="home-stage2-list">
+            <li>Automatic real steps (Apple Health &amp; Health Connect)</li>
+            <li>Morning &amp; evening leash reminders</li>
+            <li>Streaks, milestones &amp; new sniff-stop stories</li>
+            <li>Private on your phone · Zero ads · Sleepy, never dead</li>
+          </ul>
+          <div id="home-waitlist-form-wrap">
+            <form id="home-waitlist-form" class="waitlist-form">
+              <label class="sr-only" for="home-waitlist-email">Email address</label>
+              <input id="home-waitlist-email" class="input-field" type="email" placeholder="you@example.com" required />
+              <label class="waitlist-check" for="home-waitlist-notify">
+                <input id="home-waitlist-notify" type="checkbox" name="notifyOnLaunch" />
+                <span>Yes, notify me by email when the iOS &amp; Android app officially launches.</span>
+              </label>
+              <button type="submit" class="btn btn-coral btn-block">Join the beta waitlist</button>
+            </form>
+            <p id="home-waitlist-privacy" class="tiny-note">Privacy-first: your step data stays on your phone. Zero ads, zero spam.</p>
+          </div>
+          <div id="home-waitlist-done" class="waitlist-success" hidden></div>
+          <div style="text-align: center; margin-top: 12px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-home-to-share">Open share card</button>
+          </div>
         </div>
 
         <div style="text-align: center;">
@@ -399,11 +459,11 @@
   </main>
 
   <footer class="site-footer">
-    Leash · Built in public by Rahul. Questions or feedback? Reply to my post on X. Zero accounts, zero dead dogs.
+    Leash · Built in public by Rahul. Zero accounts, zero ads, zero dead dogs.
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=8"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>
