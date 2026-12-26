@@ -178,6 +178,7 @@ function startQuiz() {
   state.chosenName = null;
   renderQuestion();
   showView("quiz");
+  trackEvent("event/quiz-started", "Quiz started");
 }
 
 function renderQuestion() {
@@ -247,6 +248,8 @@ function runMatchingSequence() {
     saveState();
     renderReveal();
     showView("reveal");
+    trackEvent("event/quiz-completed", "Quiz completed");
+    trackEvent(`event/match/${state.match.primary.dog.id}`, `Matched ${state.match.primary.dog.name}`);
   }, 1180);
 }
 
@@ -371,6 +374,7 @@ function confirmAdoption(e) {
   renderHome();
   showView("home");
   showToast(`${customName} is waiting by the door!`);
+  trackEvent("event/dog-adopted", `Adopted ${dog.id}`);
 }
 
 /* ---------- Home View ---------- */
@@ -571,6 +575,7 @@ function finishWalk() {
   renderHome();
   showView("home");
   showToast(`Walk logged! ${state.adopted.customName}’s bond grew +12%.`);
+  trackEvent("event/walk-completed", "Demo walk completed");
 }
 
 /* ---------- Events ---------- */
@@ -629,6 +634,7 @@ function bindEvents() {
     saveState();
     renderReveal();
     showToast("Meet your runner-up match!");
+    trackEvent("event/reroll-used", "Reroll used");
   });
 
   document.getElementById("btn-scroll-share").addEventListener("click", () => {
@@ -643,6 +649,7 @@ function bindEvents() {
     const choice = getCurrentMatchChoice();
     if (!choice) return;
     downloadCanvasPng(document.getElementById("share-card-canvas"), `leash-match-${choice.dog.id}.png`);
+    trackEvent("event/card-downloaded", `Card downloaded (${choice.dog.id})`);
     showToast("Share card downloaded (1200×675 PNG)!");
   });
 
@@ -663,6 +670,7 @@ function bindEvents() {
     if (!choice) return;
     const url = PUBLIC_SITE_URL || (window.location.protocol.startsWith("http") ? window.location.origin : "");
     const text = buildShareCaption(choice, getActiveDisplayName(choice.dog), url);
+    trackEvent("event/post-x-clicked", `Post on X (${choice.dog.id})`);
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   });
 
@@ -740,6 +748,7 @@ function bindEvents() {
       // Ignore
     }
     renderReveal();
+    trackEvent("event/waitlist-submitted", notifyOnLaunch ? "Waitlist signup (launch opt-in)" : "Waitlist signup (no launch email)");
     showToast(WAITLIST_ENDPOINT ? "You’re on the beta list!" : "Saved locally (preview mode)!");
   });
 
