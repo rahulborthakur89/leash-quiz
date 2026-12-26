@@ -172,6 +172,24 @@ let autoDetectedToast = null;
 
 export function detectInitialLang() {
   try {
+    const paramLang = new URLSearchParams(window.location.search).get("lang");
+    if (paramLang) {
+      const code = paramLang.toLowerCase();
+      if (SUPPORTED_LANGS.includes(code)) {
+        currentLang = code;
+        try {
+          localStorage.setItem(LANG_KEY, currentLang);
+        } catch {
+          // Ignore storage issues
+        }
+        return { lang: currentLang, autoDetected: false };
+      }
+    }
+  } catch {
+    // Ignore URL parsing issues
+  }
+
+  try {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved && SUPPORTED_LANGS.includes(saved)) {
       currentLang = saved;
