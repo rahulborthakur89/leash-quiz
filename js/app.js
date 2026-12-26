@@ -56,6 +56,16 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2600);
 }
 
+function trackEvent(path, title = path) {
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path, title, event: true });
+    }
+  } catch {
+    // Analytics should never break app flow
+  }
+}
+
 function setDogPopTheme(dog) {
   if (!dog) return;
   document.documentElement.style.setProperty("--pop", dog.popColor || "#e1644b");
