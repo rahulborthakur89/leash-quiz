@@ -1125,7 +1125,17 @@ select {
   gap: 8px;
 }
 
-#btn-copy-caption.is-copied {
+.reveal-quick-reply {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.reply-fallback-top {
+  text-align: left;
+}
+
+.btn-copy-reply.is-copied {
   background: #1b6e42;
   border-color: #1b6e42;
   border-bottom-color: #124d2e;
@@ -1762,6 +1772,26 @@ select {
   .why-card,
   .walk-card {
     padding: 22px 18px;
+  }
+
+  .reveal-dog-hero {
+    width: 176px;
+    height: 158px;
+    margin: 0 auto -6px;
+  }
+
+  .reveal-headline {
+    font-size: 1.55rem;
+    margin: 4px 0 4px;
+  }
+
+  .reveal-tagline {
+    font-size: 0.94rem;
+    margin-bottom: 8px;
+  }
+
+  .reveal-quick-reply {
+    margin-top: 10px;
   }
 
   .walk-metrics {
