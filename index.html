@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leash — Which dog would adopt you?</title>
+  <meta name="description" content="The dog you can't have yet, matched to the life you actually live. Take the 45-second quiz to meet your daily walking buddy." />
+  <meta property="og:title" content="Leash — Which dog would adopt you?" />
+  <meta property="og:description" content="The dog you can't have yet, matched to the life you actually live. 7 questions, 6 playful dogs, two daily walks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rahulborthakur89.github.io/leash-quiz/" />
+  <meta property="og:image" content="https://rahulborthakur89.github.io/leash-quiz/assets/og-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Leash — Which dog would adopt you? Featuring 6 playful illustrated dogs on a warm cream background." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Leash — Which dog would adopt you?" />
+  <meta name="twitter:description" content="The dog you can't have yet, matched to the life you actually live. Take the 45-second quiz." />
+  <meta name="twitter:image" content="https://rahulborthakur89.github.io/leash-quiz/assets/og-banner.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23214132'/%3E%3Ccircle cx='10.5' cy='12.5' r='2.5' fill='%23eab03e'/%3E%3Ccircle cx='16' cy='9.2' r='2.5' fill='%23eab03e'/%3E%3Ccircle cx='21.5' cy='12.5' r='2.5' fill='%23eab03e'/%3E%3Cpath d='M16 15.2c-3.4 0-6.2 2.7-6.2 5.7 0 2 1.7 3.4 3.7 3.4 1 0 1.8-.4 2.5-.4s1.5.4 2.5.4c2 0 3.7-1.4 3.7-3.4 0-3-2.8-5.7-6.2-5.7z' fill='%23eab03e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="brand-btn" aria-label="Leash home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7" cy="9" r="2.2" />
+            <circle cx="12" cy="6.2" r="2.2" />
+            <circle cx="17" cy="9" r="2.2" />
+            <path d="M12 11.4c-3 0-5.6 2.4-5.6 5.1 0 1.8 1.5 3 3.3 3 .9 0 1.6-.4 2.3-.4s1.4.4 2.3.4c1.8 0 3.3-1.2 3.3-3 0-2.7-2.6-5.1-5.6-5.1z" />
+          </svg>
+        </span>
+        <span>Leash</span>
+      </button>
+
+      <nav class="header-actions" aria-label="Primary">
+        <button type="button" class="nav-pill" id="nav-home" hidden>My dog</button>
+        <button type="button" class="nav-pill" id="nav-quiz">Take quiz</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== LANDING VIEW ==================== -->
+    <section id="view-landing" class="view is-active" aria-label="Welcome">
+      <div class="hero">
+        <div>
+          <span class="hero-eyebrow">45-second adoption quiz</span>
+          <h1 class="hero-title">The dog you can’t have yet, <span>matched to real life.</span></h1>
+          <p class="hero-sub">
+            For apartment dwellers, busy schedules, allergies, and anyone who wants a joyful reason to step outside twice a day.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-start-quiz">Find my dog</button>
+            <button type="button" class="btn btn-secondary btn-lg" id="btn-resume-dog" hidden>Check on my dog</button>
+          </div>
+
+          <div class="hero-chips">
+            <span class="hero-mini-pill">6 playful dogs</span>
+            <span class="hero-mini-pill">2 scheduled walks</span>
+            <span class="hero-mini-pill">Zero guilt or pet death</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div id="hero-dog-stage" class="hero-dog-stage"></div>
+          <div class="hero-bubble-wrap">
+            <div id="hero-speech-bubble" class="speech-bubble is-top-pointer"></div>
+          </div>
+          <div id="showcase-thumbs" class="showcase-thumbs" aria-label="Preview all 6 dogs"></div>
+        </div>
+      </div>
+
+      <div class="how-section">
+        <h2 class="section-heading">Why it feels like a dog, not a step counter</h2>
+        <div class="how-grid">
+          <div class="how-card">
+            <div class="how-badge b1">1</div>
+            <h3>Matched with a tiny stretch</h3>
+            <p>Your vibe picks the dog. Your real weekday habits set a gentle +10–20% walk nudge you’ll actually keep.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-badge b2">2</div>
+            <h3>Two walks, not step math</h3>
+            <p>A pup waiting by the door at 8:00 a.m. hits way harder than “3,412 steps remaining.” Sniff stops included.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-badge b3">3</div>
+            <h3>Sleepy, never dead</h3>
+            <p>Miss a day and he sighs on the couch or curls into a bagel. Zero punishment, always happy to try again.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="roster-section">
+        <h2 class="section-heading">Meet the 6 dogs waiting for a human</h2>
+        <div id="roster-grid" class="roster-grid"></div>
+        <div style="text-align: center; margin-top: 32px;">
+          <button type="button" class="btn btn-coral btn-lg" id="btn-start-quiz-bottom">Which dog would adopt you?</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="view" aria-label="Personality quiz">
+      <div class="quiz-shell">
+        <div class="quiz-top">
+          <button type="button" class="circle-icon-btn" id="btn-quiz-back" aria-label="Previous question">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <span id="quiz-step-label" class="quiz-step-label">Question 1 of 7</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="quiz-progress-fill" class="progress-fill" style="width: 14%;"></div>
+        </div>
+
+        <div id="quiz-card" class="quiz-card">
+          <h2 id="quiz-question" class="quiz-question"></h2>
+          <p id="quiz-hint" class="quiz-hint"></p>
+          <div id="options-list" class="options-list"></div>
+          <div class="quiz-footer">
+            <span>Tip: press keys 1–5</span>
+            <span>No sign-up needed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MATCHING BEAT ==================== -->
+    <section id="view-matching" class="view" aria-label="Finding your match">
+      <div class="matching-shell">
+        <div class="matching-paw-wrap" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7" cy="9" r="2.2" />
+            <circle cx="12" cy="6.2" r="2.2" />
+            <circle cx="17" cy="9" r="2.2" />
+            <path d="M12 11.4c-3 0-5.6 2.4-5.6 5.1 0 1.8 1.5 3 3.3 3 .9 0 1.6-.4 2.3-.4s1.4.4 2.3.4c1.8 0 3.3-1.2 3.3-3 0-2.7-2.6-5.1-5.6-5.1z" />
+          </svg>
+        </div>
+        <h2>Checking the shelter notes…</h2>
+        <p id="matching-status" class="matching-status">Comparing mornings, pace, and tolerance for sass…</p>
+      </div>
+    </section>
+
+    <!-- ==================== MATCH REVEAL VIEW ==================== -->
+    <section id="view-reveal" class="view" aria-label="Your matched dog">
+      <div class="reveal-shell">
+        <div class="reveal-top-meta">
+          <span id="reveal-match-badge" class="match-pill">96% match</span>
+          <div id="reveal-dog-hero" class="reveal-dog-hero"></div>
+          <h1 id="reveal-name" class="reveal-headline"></h1>
+          <p id="reveal-tagline" class="reveal-tagline"></p>
+          <div id="reveal-trait-chips" class="trait-chips"></div>
+          <span id="reroll-note" class="reroll-note" hidden></span>
+        </div>
+
+        <article class="story-card">
+          <h3 id="reveal-story-title">Story</h3>
+          <p id="reveal-backstory"></p>
+          <div id="reveal-daily-needs" class="daily-needs-box"></div>
+        </article>
+
+        <article class="why-card">
+          <h3>Why you two fit</h3>
+          <ul id="reveal-fit-list" class="paw-list"></ul>
+        </article>
+
+        <div class="name-picker-wrap">
+          <p class="name-picker-label">The shelter calls him…</p>
+          <div id="name-chips" class="name-chips"></div>
+        </div>
+
+        <div class="reveal-btn-stack">
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-adopt-cta">Adopt</button>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-reroll">Hmm, see another match (1 re-roll)</button>
+          <div class="reveal-links">
+            <button type="button" class="amber-link" id="btn-scroll-share">See my shareable result card</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-retake">Retake the quiz</button>
+          </div>
+        </div>
+
+        <div id="share-section" class="share-panel-stack">
+          <div class="story-card">
+            <h3>Your shareable X card</h3>
+            <p style="font-size: 0.9rem;">Generated at 1200×675 so it looks sharp straight in your timeline.</p>
+            <div class="share-canvas-wrap">
+              <canvas id="share-card-canvas" width="1200" height="675"></canvas>
+            </div>
+            <div class="share-btns">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-download-card">Download PNG</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-caption">Copy text</button>
+              <button type="button" class="btn btn-coral btn-sm" id="btn-post-x">Post on X</button>
+            </div>
+          </div>
+
+          <div class="story-card">
+            <h3>Get the real phone app</h3>
+            <p style="font-size: 0.92rem;">The web quiz can’t read Apple Health or Health Connect yet. Drop your email for the iOS &amp; Android beta.</p>
+            <div id="waitlist-form-wrap">
+              <form id="waitlist-form" class="waitlist-form">
+                <label class="sr-only" for="waitlist-email">Email address</label>
+                <input id="waitlist-email" class="input-field" type="email" placeholder="you@example.com" required />
+                <label class="waitlist-check" for="waitlist-notify">
+                  <input id="waitlist-notify" type="checkbox" name="notifyOnLaunch" />
+                  <span>Yes, notify me by email when the iOS &amp; Android app officially launches.</span>
+                </label>
+                <button type="submit" class="btn btn-coral btn-block">Join the beta waitlist</button>
+              </form>
+              <p class="tiny-note">Preview mode: emails save locally in this browser until you connect Formspree or Supabase.</p>
+            </div>
+            <div id="waitlist-done" class="waitlist-success" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADOPT VIEW ==================== -->
+    <section id="view-adopt" class="view" aria-label="Make it official">
+      <div class="adopt-shell">
+        <button type="button" class="circle-icon-btn" id="btn-adopt-back" aria-label="Back to match">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+
+        <h1 class="adopt-heading">Make it official.</h1>
+        <p class="adopt-sub">A name, two walk times, and a promise. That’s the whole contract.</p>
+
+        <div class="adopt-mascot-block">
+          <div id="adopt-dog-wrap" class="adopt-dog-wrap"></div>
+          <div id="adopt-bubble" class="speech-bubble">I have been practicing sitting by doors my whole life.</div>
+        </div>
+
+        <form id="adopt-form" class="story-card">
+          <div class="form-grid">
+            <div class="form-group is-full">
+              <label class="form-label" for="adopt-name-input">Your dog’s name</label>
+              <input id="adopt-name-input" class="input-field" type="text" maxlength="24" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adopt-am-time">Morning walk</label>
+              <input id="adopt-am-time" class="input-field" type="time" value="08:00" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adopt-pm-time">Evening walk</label>
+              <input id="adopt-pm-time" class="input-field" type="time" value="17:30" required />
+            </div>
+          </div>
+
+          <p id="adopt-pledge" class="cert-pledge"></p>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Sign &amp; bring home</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== HOME / DOOR VIEW ==================== -->
+    <section id="view-home" class="view" aria-label="Your dog at home">
+      <div class="home-shell">
+        <div id="home-dog-card" class="story-card home-dog-card">
+          <span id="home-mood-pill" class="mood-pill">Waiting by the door</span>
+          <div id="home-dog-wrap" class="home-dog-wrap"></div>
+          <div id="home-speech" class="speech-bubble"></div>
+          <h2 id="home-dog-name" class="home-dog-name"></h2>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">Streak</div>
+              <div id="home-streak" class="stat-value">0 days</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Daily goal</div>
+              <div id="home-daily-goal" class="stat-value">35 min</div>
+            </div>
+          </div>
+
+          <div class="bond-meta">
+            <span>Bond meter</span>
+            <span id="home-bond-pct">12%</span>
+          </div>
+          <div class="bond-track">
+            <div id="home-bond-fill" class="bond-fill" style="width: 12%;"></div>
+          </div>
+          <p id="home-milestone-hint" class="tiny-note" style="text-align: left;"></p>
+        </div>
+
+        <div class="story-card">
+          <h3>Today’s two walks</h3>
+          <p style="font-size: 0.9rem;">Start a walk to try sniff stops and the step progress ring.</p>
+          <div id="home-walk-slots"></div>
+        </div>
+
+        <div class="story-card">
+          <h3>Test the tone &amp; missed days</h3>
+          <p style="font-size: 0.9rem;">See how Leash reacts when life gets busy — sleepy, never sick or dead.</p>
+          <div class="demo-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-nudge">Preview nudge</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-miss-1">Miss 1 day</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-miss-2">Miss 2+ days</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-day">Reset day</button>
+          </div>
+          <div id="nudge-preview-slot"></div>
+        </div>
+
+        <div style="text-align: center;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-new-dog">Match with a different dog</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE WALK VIEW ==================== -->
+    <section id="view-walk" class="view" aria-label="Active walk">
+      <div class="walk-shell">
+        <button type="button" class="circle-icon-btn" id="btn-walk-cancel" aria-label="Back home" style="margin-bottom: 12px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+
+        <div class="story-card walk-card">
+          <span class="mood-pill" style="background: var(--coral-soft); color: var(--coral);">Walk preview</span>
+          <h2 id="walk-title" style="font-size: 1.55rem; font-weight: 900; margin: 6px 0 4px;"></h2>
+
+          <div class="walk-ring-wrap">
+            <svg class="walk-ring-svg" viewBox="0 0 230 230" aria-hidden="true">
+              <circle class="ring-bg" cx="115" cy="115" r="100" />
+              <circle id="walk-ring-progress" class="ring-progress" cx="115" cy="115" r="100" />
+            </svg>
+            <div id="walk-dog-wrap" class="walk-ring-center"></div>
+          </div>
+
+          <div class="walk-metrics">
+            <div class="walk-metric">
+              <strong id="walk-steps">0 / 2,000</strong>
+              <span>Steps</span>
+            </div>
+            <div class="walk-metric">
+              <strong id="walk-time">0 / 15 min</strong>
+              <span>Elapsed</span>
+            </div>
+            <div class="walk-metric">
+              <strong id="walk-pct">0%</strong>
+              <span>Complete</span>
+            </div>
+          </div>
+
+          <div class="sniff-log">
+            <p class="sniff-log-title">Route &amp; sniff stops</p>
+            <div id="sniff-log-list"></div>
+          </div>
+
+          <div class="walk-demo-bar">
+            <span class="walk-demo-label">Web preview controls</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-demo-500">+500 steps</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-sniff">Sniff stop</button>
+            <button type="button" class="btn btn-coral btn-sm" id="btn-demo-finish">Finish walk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Leash — saves locally in your browser. Zero tracking, zero accounts, zero dead dogs.
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
