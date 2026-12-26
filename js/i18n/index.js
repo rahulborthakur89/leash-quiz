@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js?v=6";
-import frPack from "./fr.js?v=6";
-import zhPack from "./zh.js?v=6";
+import esPack from "./es.js?v=7";
+import frPack from "./fr.js?v=7";
+import zhPack from "./zh.js?v=7";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -57,10 +57,13 @@ export const EN_UI = {
   btnReroll: "Hmm, see another match (1 re-roll)",
   linkShareCard: "See my shareable result card",
   btnRetake: "Retake the quiz",
-  shareTitle: "Your shareable X card",
-  shareSub: "Ready to save and drop straight in your X timeline.",
+  shareTitle: "Reply or share your match",
+  shareSub: "Copy a quick reply for X or save your 1200×675 card to attach.",
   btnDownloadPng: "Download PNG",
   btnCopyText: "Copy text",
+  btnCopyReply: "Copy my dog reply",
+  btnCopied: "Copied ✓",
+  replyFallbackLabel: "Clipboard blocked here — tap & copy your reply:",
   btnPostX: "Post on X",
   waitlistTitle: "Get the real phone app",
   waitlistSub: "Want your real daily steps to count? The phone app will connect automatically on iPhone and Android — no manual buttons.",
@@ -126,8 +129,8 @@ export const EN_UI = {
   footer: "Leash · Built in public by Rahul. Questions or feedback? Reply to my post on X. Zero accounts, zero dead dogs.",
   toastReroll: "Meet your runner-up match!",
   toastDownload: "Share card downloaded (1200×675 PNG)!",
-  toastCopied: "Share text copied!",
-  toastCopyFail: "Select and copy manually.",
+  toastCopied: "Reply copied — paste it in the X thread!",
+  toastCopyFail: "Clipboard blocked — copy your reply from the box below.",
   toastInvalidEmail: "Please enter a valid email.",
   toastWaitlistErr: "Couldn’t reach waitlist — please try again.",
   toastWaitlistOk: "You’re on the beta list!",
@@ -147,6 +150,7 @@ export const EN_UI = {
     captionTail: "Which dog would adopt you?",
     captionMatch: "Match: {name} ({breed}) — {pct}%",
     captionDeal: "My daily deal: {am}m morning + {pm}m evening walk.",
+    replyTemplate: "I got {name} ({breed}, {pct}% match) — {am}m AM + {pm}m PM walks 🐾",
   },
   fit: {
     energyLow: "You both treat speed as optional — showing up beats sprinting.",

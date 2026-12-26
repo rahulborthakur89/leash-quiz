@@ -1121,7 +1121,55 @@ select {
 .share-btns {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+#btn-copy-caption.is-copied {
+  background: #1b6e42;
+  border-color: #1b6e42;
+  border-bottom-color: #124d2e;
+  color: #ffffff;
+}
+
+.share-btn-secondary {
+  color: var(--ink-muted);
+  font-weight: 800;
+}
+
+.reply-fallback {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 2px dashed var(--card-border-strong);
+}
+
+.reply-fallback-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-body);
+  margin-bottom: 6px;
+}
+
+.reply-fallback-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--card-border-strong);
+  border-radius: 12px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.reply-fallback-input:focus {
+  outline: none;
+  border-color: var(--forest);
 }
 
 .waitlist-form {

@@ -1,7 +1,7 @@
 /* Leash — Playful 1200x675 X-ready PNG share card generator (HTML5 Canvas, localized) */
 
 import { loadDogSvgImage } from "./dogArt.js";
-import { getLang, getLocalizedDog, getShareStrings } from "./i18n/index.js";
+import { getLang, getLocalizedDog, getShareStrings } from "./i18n/index.js?v=7";
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -224,6 +224,20 @@ export function buildShareCaption(matchResult, displayName = null, siteUrl = "")
     .replace("{pm}", String(plan.eveningMin));
   const tail = siteUrl ? `\n\n${s.captionTail}\n${siteUrl}` : `\n\n${s.captionTail}`;
   return `${dog.shareHook}\n\n${lineMatch}\n${lineDeal}${tail}`;
+}
+
+export function buildReplyText(matchResult, displayName = null) {
+  const s = getShareStrings();
+  const dog = getLocalizedDog(matchResult.dog);
+  const { matchPct, plan } = matchResult;
+  const name = (displayName || dog.name).trim() || dog.name;
+  const template = s.replyTemplate || "I got {name} ({breed}, {pct}% match) — {am}m AM + {pm}m PM walks 🐾";
+  return template
+    .replace("{name}", name)
+    .replace("{breed}", dog.breed)
+    .replace("{pct}", String(matchPct))
+    .replace("{am}", String(plan.morningMin))
+    .replace("{pm}", String(plan.eveningMin));
 }
 
 export function downloadCanvasPng(canvas, filename) {

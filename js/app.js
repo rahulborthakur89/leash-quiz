@@ -13,12 +13,13 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=6";
+} from "./i18n/index.js?v=7";
 import { matchDogs } from "./quizEngine.js";
-import { buildShareCaption, downloadCanvasPng, renderShareCard } from "./shareCard.js";
+import { buildReplyText, buildShareCaption, downloadCanvasPng, renderShareCard } from "./shareCard.js?v=7";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
+const SRC_KEY = "leash_mvp_src_v1";
 const RING_CIRCUMFERENCE = 2 * Math.PI * 100;
 
 const PAW_SVG = `<svg class="paw-bullet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="9" r="2.3"/><circle cx="12" cy="5.8" r="2.3"/><circle cx="17.5" cy="9" r="2.3"/><path d="M12 11.4c-3.1 0-5.8 2.4-5.8 5.2 0 1.8 1.5 3.1 3.4 3.1 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.9 0 3.4-1.3 3.4-3.1 0-2.8-2.7-5.2-5.8-5.2z"/></svg>`;
@@ -41,6 +42,90 @@ const defaultState = () => ({
 let state = loadState();
 let isAdvancingInline = false;
 let toastTimer = null;
+let activeCampaignSrc = null;
+let copyResetTimer = null;
+const pendingAnalytics = [];
+let analyticsRetryTimer = null;
+let analyticsRetries = 0;
+
+function sanitizeSrc(raw) {
+  if (!raw) return "";
+  return String(raw).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
+}
+
+function flushAnalyticsQueue() {
+  if (window.goatcounter && typeof window.goatcounter.count === "function") {
+    while (pendingAnalytics.length > 0) {
+      const evt = pendingAnalytics.shift();
+      try {
+        window.goatcounter.count({ path: evt.path, title: evt.title, event: true });
+      } catch {
+        // Analytics should never break app flow
+      }
+    }
+    analyticsRetries = 0;
+    analyticsRetryTimer = null;
+    return;
+  }
+  if (pendingAnalytics.length > 0 && analyticsRetries < 12) {
+    analyticsRetries += 1;
+    analyticsRetryTimer = setTimeout(flushAnalyticsQueue, 250);
+  } else {
+    analyticsRetryTimer = null;
+  }
+}
+
+function detectCampaignSrc() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("src");
+    const clean = sanitizeSrc(raw);
+    if (clean) {
+      activeCampaignSrc = clean;
+      try {
+        sessionStorage.setItem(SRC_KEY, clean);
+      } catch {
+        // Ignore storage errors
+      }
+      trackEvent(`event/src/${clean}`, `Source: ${clean}`);
+      return;
+    }
+  } catch {
+    // Ignore URL parsing issues
+  }
+
+  try {
+    const saved = sanitizeSrc(sessionStorage.getItem(SRC_KEY));
+    if (saved) activeCampaignSrc = saved;
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+async function copyTextRobust(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback
+    }
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:-9999px;font-size:16px;opacity:0;";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = Boolean(document.execCommand && document.execCommand("copy"));
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 function loadState() {
   try {
@@ -73,6 +158,11 @@ function trackEvent(path, title = path) {
   try {
     if (window.goatcounter && typeof window.goatcounter.count === "function") {
       window.goatcounter.count({ path, title, event: true });
+      return;
+    }
+    pendingAnalytics.push({ path, title });
+    if (!analyticsRetryTimer && analyticsRetries < 12) {
+      analyticsRetryTimer = setTimeout(flushAnalyticsQueue, 250);
     }
   } catch {
     // Analytics should never break app flow
@@ -162,7 +252,13 @@ function applyStaticTranslations() {
     shareCards[1].querySelector("p").textContent = t("waitlistSub");
   }
   setText("#btn-download-card", t("btnDownloadPng"));
-  setText("#btn-copy-caption", t("btnCopyText"));
+  clearTimeout(copyResetTimer);
+  const copyBtn = document.getElementById("btn-copy-caption");
+  if (copyBtn) {
+    copyBtn.textContent = t("btnCopyReply");
+    copyBtn.classList.remove("is-copied");
+  }
+  setText("#reply-fallback-label", t("replyFallbackLabel"));
   setText("#btn-post-x", t("btnPostX"));
 
   const emailInput = document.getElementById("waitlist-email");
@@ -327,6 +423,7 @@ function selectInlineQ1(optIndex) {
   state.qIndex = 1;
   saveState();
   trackEvent("event/quiz-started", "Quiz started");
+  if (activeCampaignSrc) trackEvent(`event/src/${activeCampaignSrc}/started`, `Quiz started (${activeCampaignSrc})`);
 
   setTimeout(() => {
     renderQuestion();
@@ -366,6 +463,7 @@ function startQuiz() {
   renderQuestion();
   showView("quiz");
   trackEvent("event/quiz-started", "Quiz started");
+  if (activeCampaignSrc) trackEvent(`event/src/${activeCampaignSrc}/started`, `Quiz started (${activeCampaignSrc})`);
 }
 
 function renderQuestion() {
@@ -438,6 +536,7 @@ function runMatchingSequence() {
     renderReveal();
     showView("reveal");
     trackEvent("event/quiz-completed", "Quiz completed");
+    if (activeCampaignSrc) trackEvent(`event/src/${activeCampaignSrc}/completed`, `Quiz completed (${activeCampaignSrc})`);
     trackEvent(`event/match/${state.match.primary.dog.id}`, `Matched ${state.match.primary.dog.name}`);
   }, 1180);
 }
@@ -512,6 +611,18 @@ function renderReveal() {
     formWrap.hidden = false;
     doneWrap.hidden = true;
   }
+
+  // Reply copy button & fallback box
+  clearTimeout(copyResetTimer);
+  const copyBtn = document.getElementById("btn-copy-caption");
+  if (copyBtn) {
+    copyBtn.textContent = t("btnCopyReply");
+    copyBtn.classList.remove("is-copied");
+  }
+  const fallbackWrap = document.getElementById("reply-fallback-wrap");
+  const fallbackInput = document.getElementById("reply-fallback-input");
+  if (fallbackWrap) fallbackWrap.hidden = true;
+  if (fallbackInput) fallbackInput.value = buildReplyText(choice, name);
 
   // Share card canvas (localized!)
   const canvas = document.getElementById("share-card-canvas");
@@ -909,12 +1020,48 @@ function bindEvents() {
   document.getElementById("btn-copy-caption").addEventListener("click", async () => {
     const choice = getCurrentMatchChoice();
     if (!choice) return;
-    const url = PUBLIC_SITE_URL || (window.location.protocol.startsWith("http") ? window.location.origin : "");
-    try {
-      await navigator.clipboard.writeText(buildShareCaption(choice, getActiveDisplayName(choice.dog), url));
+    const btn = document.getElementById("btn-copy-caption");
+    const fallbackWrap = document.getElementById("reply-fallback-wrap");
+    const fallbackInput = document.getElementById("reply-fallback-input");
+    const edited = fallbackWrap && !fallbackWrap.hidden && fallbackInput?.value.trim()
+      ? fallbackInput.value.trim()
+      : "";
+    const replyText = edited || buildReplyText(choice, getActiveDisplayName(choice.dog));
+
+    const ok = await copyTextRobust(replyText);
+    if (ok) {
+      if (fallbackWrap) fallbackWrap.hidden = true;
+      if (btn) {
+        btn.textContent = t("btnCopied");
+        btn.classList.add("is-copied");
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          btn.textContent = t("btnCopyReply");
+          btn.classList.remove("is-copied");
+        }, 2400);
+      }
       showToast(t("toastCopied"));
-    } catch {
+      trackEvent("event/reply-copied", `Reply copied (${choice.dog.id}, ${getLang()})`);
+      if (activeCampaignSrc) trackEvent(`event/src/${activeCampaignSrc}/reply-copied`, `Reply copied (${activeCampaignSrc})`);
+    } else {
+      clearTimeout(copyResetTimer);
+      if (btn) {
+        btn.textContent = t("btnCopyReply");
+        btn.classList.remove("is-copied");
+      }
+      if (fallbackWrap) fallbackWrap.hidden = false;
+      if (fallbackInput) {
+        fallbackInput.value = replyText;
+        fallbackInput.focus();
+        try {
+          fallbackInput.setSelectionRange(0, replyText.length);
+        } catch {
+          // Ignore selection errors
+        }
+      }
       showToast(t("toastCopyFail"));
+      trackEvent("event/reply-fallback", `Reply fallback shown (${choice.dog.id}, ${getLang()})`);
+      if (activeCampaignSrc) trackEvent(`event/src/${activeCampaignSrc}/reply-fallback`, `Reply fallback (${activeCampaignSrc})`);
     }
   });
 
@@ -957,6 +1104,7 @@ function bindEvents() {
       lang: getLang(),
       dog: choice?.dog?.id || null,
       chosenName: choice ? getActiveDisplayName(choice.dog) : null,
+      campaignSrc: activeCampaignSrc || null,
       source: "leash-quiz-stage-a",
       submittedAt: new Date().toISOString()
     };
@@ -1043,6 +1191,7 @@ function bindEvents() {
 function boot() {
   const { lang } = detectInitialLang();
   setLang(lang);
+  detectCampaignSrc();
   applyStaticTranslations();
   initLanding();
   bindEvents();

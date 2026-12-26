@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
   <script data-goatcounter="https://leash.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -206,15 +206,19 @@
 
         <div id="share-section" class="share-panel-stack">
           <div class="story-card">
-            <h3>Your shareable X card</h3>
-            <p style="font-size: 0.9rem;">Ready to save and drop straight in your X timeline.</p>
+            <h3>Reply or share your match</h3>
+            <p style="font-size: 0.9rem;">Copy a quick reply for X or save your 1200×675 card to attach.</p>
             <div class="share-canvas-wrap">
               <canvas id="share-card-canvas" width="1200" height="675"></canvas>
             </div>
             <div class="share-btns">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-download-card">Download PNG</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-caption">Copy text</button>
-              <button type="button" class="btn btn-coral btn-sm" id="btn-post-x">Post on X</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-copy-caption">Copy my dog reply</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-download-card">Download PNG</button>
+              <button type="button" class="btn btn-ghost btn-sm share-btn-secondary" id="btn-post-x">Post on X</button>
+            </div>
+            <div id="reply-fallback-wrap" class="reply-fallback" hidden>
+              <label class="reply-fallback-label" for="reply-fallback-input" id="reply-fallback-label">Clipboard blocked here — tap &amp; copy your reply:</label>
+              <textarea id="reply-fallback-input" class="reply-fallback-input" rows="3" aria-label="Reply text"></textarea>
             </div>
           </div>
 
@@ -393,6 +397,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>
