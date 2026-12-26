@@ -1,6 +1,7 @@
-/* Leash — Playful 1200x675 X-ready PNG share card generator (HTML5 Canvas) */
+/* Leash — Playful 1200x675 X-ready PNG share card generator (HTML5 Canvas, localized) */
 
 import { loadDogSvgImage } from "./dogArt.js";
+import { getLang, getLocalizedDog, getShareStrings } from "./i18n/index.js";
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -12,8 +13,24 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function wrapText(ctx, text, maxWidth) {
-  const words = text.split(" ");
+function wrapText(ctx, text, maxWidth, isCjk = false) {
+  if (isCjk) {
+    const lines = [];
+    let current = "";
+    for (const ch of String(text)) {
+      const test = current + ch;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = ch;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  const words = String(text).split(" ");
   const lines = [];
   let current = "";
   for (const word of words) {
@@ -41,9 +58,15 @@ function drawPaw(ctx, cx, cy, r, color) {
   ctx.fill();
 }
 
-export async function renderShareCard(canvas, matchResult, displayName = null) {
+export async function renderShareCard(canvas, matchResult, displayName = null, localizedFits = null) {
   if (!canvas || !matchResult) return;
-  const { dog, matchPct, plan, fitLines } = matchResult;
+  const lang = getLang();
+  const isCjk = lang === "zh";
+  const fontFam = isCjk ? '"Noto Sans SC", "Nunito", sans-serif' : '"Nunito", "Noto Sans SC", sans-serif';
+  const s = getShareStrings();
+  const dog = getLocalizedDog(matchResult.dog);
+  const { matchPct, plan } = matchResult;
+  const fitLines = localizedFits || matchResult.fitLines;
   const name = (displayName || dog.name).trim() || dog.name;
 
   if (document.fonts && document.fonts.ready) {
@@ -60,11 +83,9 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // Warm butter-cream background
   ctx.fillStyle = "#FFF9EC";
   ctx.fillRect(0, 0, W, H);
 
-  // Playful soft corner circles
   ctx.fillStyle = dog.popSoft || "#FCE8E3";
   ctx.beginPath();
   ctx.arc(120, 110, 210, 0, Math.PI * 2);
@@ -83,9 +104,9 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
   ctx.strokeStyle = "#ECE2CF";
   ctx.stroke();
 
-  // Match pill top-center inside left card
-  const badgeText = `${matchPct}% MATCH`;
-  ctx.font = '800 20px "Nunito", sans-serif';
+  // Match pill
+  const badgeText = s.matchBadge.replace("{pct}", String(matchPct));
+  ctx.font = `800 20px ${fontFam}`;
   const badgeW = ctx.measureText(badgeText).width + 44;
   const badgeX = 50 + (460 - badgeW) / 2;
   drawRoundedRect(ctx, badgeX, 82, badgeW, 44, 22);
@@ -95,7 +116,6 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
   ctx.textBaseline = "middle";
   ctx.fillText(badgeText, badgeX + 22, 105);
 
-  // Mascot SVG drawn crisply onto canvas
   try {
     const img = await loadDogSvgImage(dog.id, "waiting");
     ctx.drawImage(img, 105, 146, 350, 326);
@@ -103,11 +123,12 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
     // Graceful skip
   }
 
-  // Trait pills bottom of left card
+  // Trait pills
   let tx = 86;
-  ctx.font = '800 17px "Nunito", sans-serif';
+  ctx.font = `800 17px ${fontFam}`;
   for (const chip of (dog.traitChips || []).slice(0, 2)) {
     const cw = ctx.measureText(chip).width + 30;
+    if (tx + cw > 480) break;
     drawRoundedRect(ctx, tx, 498, cw, 38, 19);
     ctx.fillStyle = "#DCE7DC";
     ctx.fill();
@@ -116,9 +137,8 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
     tx += cw + 10;
   }
 
-  // Breed line
   ctx.fillStyle = "#767D73";
-  ctx.font = '800 18px "Nunito", sans-serif';
+  ctx.font = `800 18px ${fontFam}`;
   ctx.textBaseline = "top";
   ctx.fillText(`${dog.breed}  ·  ${dog.age}`, 90, 562);
 
@@ -127,39 +147,38 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
   const colW = W - colX - 58;
 
   ctx.fillStyle = dog.popColor || "#E1644B";
-  ctx.font = '900 18px "Nunito", sans-serif';
-  ctx.fillText("WHICH DOG WOULD ADOPT YOU?", colX, 66);
+  ctx.font = `900 18px ${fontFam}`;
+  ctx.fillText(s.eyebrow, colX, 66);
 
   ctx.fillStyle = "#1E3B2E";
-  ctx.font = '900 84px "Nunito", sans-serif';
+  ctx.font = `900 80px ${fontFam}`;
   ctx.fillText(name, colX, 94);
 
-  // Quote bubble
   ctx.fillStyle = "#4B554C";
-  ctx.font = '700 24px "Nunito", sans-serif';
-  const qLines = wrapText(ctx, `“${dog.bubbleQuote}”`, colW);
+  ctx.font = `700 23px ${fontFam}`;
+  const qLines = wrapText(ctx, `“${dog.bubbleQuote}”`, colW, isCjk);
   let y = 198;
   for (const line of qLines.slice(0, 2)) {
     ctx.fillText(line, colX, y);
     y += 32;
   }
 
-  // Forest-green "Why you two fit" card with golden paw bullets
+  // Forest-green "Why you two fit" card
   const boxY = 278;
   drawRoundedRect(ctx, colX, boxY, colW, 196, 28);
   ctx.fillStyle = "#214132";
   ctx.fill();
 
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = '900 22px "Nunito", sans-serif';
-  ctx.fillText("Why you two fit", colX + 28, boxY + 26);
+  ctx.font = `900 22px ${fontFam}`;
+  ctx.fillText(s.whyTitle, colX + 28, boxY + 26);
 
   let py = boxY + 72;
-  ctx.font = '700 20px "Nunito", sans-serif';
+  ctx.font = `700 19px ${fontFam}`;
   for (const fit of fitLines.slice(0, 2)) {
     drawPaw(ctx, colX + 38, py + 11, 9, "#EAB03E");
     ctx.fillStyle = "#F4F1E6";
-    const lines = wrapText(ctx, fit, colW - 88);
+    const lines = wrapText(ctx, fit, colW - 88, isCjk);
     for (const line of lines.slice(0, 2)) {
       ctx.fillText(line, colX + 60, py);
       py += 26;
@@ -172,29 +191,39 @@ export async function renderShareCard(canvas, matchResult, displayName = null) {
   ctx.fillStyle = "#F3E4C3";
   ctx.fill();
   ctx.fillStyle = "#844E12";
-  ctx.font = '800 22px "Nunito", sans-serif';
-  ctx.fillText(
-    `Daily deal: ${plan.morningMin} min AM  +  ${plan.eveningMin} min PM  (~${plan.dailySteps.toLocaleString()} steps)`,
-    colX + 24,
-    520
-  );
+  ctx.font = `800 20px ${fontFam}`;
+  const dailyStr = s.dailyLabel
+    .replace("{am}", String(plan.morningMin))
+    .replace("{pm}", String(plan.eveningMin))
+    .replace("{steps}", plan.dailySteps.toLocaleString());
+  const dLines = wrapText(ctx, dailyStr, colW - 44, isCjk);
+  ctx.fillText(dLines[0] || dailyStr, colX + 22, 522);
 
   // Footer branding
   drawPaw(ctx, colX + 14, 606, 11, "#214132");
   ctx.fillStyle = "#1E3B2E";
-  ctx.font = '900 26px "Nunito", sans-serif';
+  ctx.font = `900 26px ${fontFam}`;
   ctx.fillText("Leash", colX + 36, 592);
 
   ctx.fillStyle = "#767D73";
-  ctx.font = '700 19px "Nunito", sans-serif';
-  ctx.fillText("The dog you can't have yet →", colX + 124, 598);
+  ctx.font = `700 18px ${fontFam}`;
+  ctx.fillText(s.footerTag, colX + 124, 598);
 }
 
 export function buildShareCaption(matchResult, displayName = null, siteUrl = "") {
-  const { dog, matchPct, plan } = matchResult;
+  const s = getShareStrings();
+  const dog = getLocalizedDog(matchResult.dog);
+  const { matchPct, plan } = matchResult;
   const name = (displayName || dog.name).trim() || dog.name;
-  const tail = siteUrl ? `\n\nWhich dog would adopt you?\n${siteUrl}` : `\n\nWhich dog would adopt you?`;
-  return `${dog.shareHook}\n\nMatch: ${name} (${dog.breed}) — ${matchPct}%\nMy daily deal: ${plan.morningMin}m morning + ${plan.eveningMin}m evening walk.${tail}`;
+  const lineMatch = s.captionMatch
+    .replace("{name}", name)
+    .replace("{breed}", dog.breed)
+    .replace("{pct}", String(matchPct));
+  const lineDeal = s.captionDeal
+    .replace("{am}", String(plan.morningMin))
+    .replace("{pm}", String(plan.eveningMin));
+  const tail = siteUrl ? `\n\n${s.captionTail}\n${siteUrl}` : `\n\n${s.captionTail}`;
+  return `${dog.shareHook}\n\n${lineMatch}\n${lineDeal}${tail}`;
 }
 
 export function downloadCanvasPng(canvas, filename) {
