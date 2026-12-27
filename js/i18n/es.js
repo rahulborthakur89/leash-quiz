@@ -56,7 +56,7 @@ export default {
     btnDownloadPng: "Descargar PNG",
     btnCopyText: "Copiar texto",
     btnCopyReply: "Copiar mi match",
-    btnCopyReplyShort: "Copiar texto",
+    btnCopyReplyShort: "Copiar mi match",
     btnCopyLink: "Copiar enlace",
     btnCopied: "¡Copiado! ✓",
     replyFallbackLabel: "Portapapeles bloqueado aquí — toca y copia tu match:",

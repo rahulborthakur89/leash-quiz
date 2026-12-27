@@ -56,7 +56,7 @@ export default {
     btnDownloadPng: "Télécharger PNG",
     btnCopyText: "Copier le texte",
     btnCopyReply: "Copier mon match",
-    btnCopyReplyShort: "Copier texte",
+    btnCopyReplyShort: "Copier mon match",
     btnCopyLink: "Copier le lien",
     btnCopied: "Copié ✓",
     replyFallbackLabel: "Presse-papiers bloqué ici — sélectionne et copie ton match :",

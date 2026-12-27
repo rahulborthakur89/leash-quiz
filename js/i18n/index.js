@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js?v=9";
-import frPack from "./fr.js?v=9";
-import zhPack from "./zh.js?v=9";
+import esPack from "./es.js?v=10";
+import frPack from "./fr.js?v=10";
+import zhPack from "./zh.js?v=10";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -59,10 +59,10 @@ export const EN_UI = {
   btnDownloadPng: "Download PNG",
   btnCopyText: "Copy text",
   btnCopyReply: "Copy my match",
-  btnCopyReplyShort: "Copy text",
+  btnCopyReplyShort: "Copy my match",
   btnCopyLink: "Copy link",
   btnCopied: "Copied ✓",
-  replyFallbackLabel: "Clipboard blocked here — tap & copy your match text:",
+  replyFallbackLabel: "Clipboard blocked here — tap & copy your match:",
   btnPostX: "Post on X",
   stage2Eyebrow: "Coming next · iOS & Android",
   stage2Heading: "Coming in the phone app",
@@ -141,7 +141,7 @@ export const EN_UI = {
   toastReroll: "Meet your runner-up match!",
   toastDownload: "Share card downloaded (1200×675 PNG)!",
   toastCopied: "Match copied — paste it anywhere!",
-  toastCopyFail: "Clipboard blocked — copy your match text from the box below.",
+  toastCopyFail: "Clipboard blocked — copy your match from the box below.",
   toastLinkCopied: "Quiz link copied — share it in any app!",
   toastShareDone: "Shared! Thanks for spreading Leash.",
   toastShareFallback: "Card saved & text copied — paste it in your favorite app!",

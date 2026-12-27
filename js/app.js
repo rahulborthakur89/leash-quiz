@@ -13,7 +13,7 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=9";
+} from "./i18n/index.js?v=10";
 import { matchDogs } from "./quizEngine.js";
 import {
   buildReplyText,
@@ -21,11 +21,13 @@ import {
   canvasToPngBlob,
   downloadCanvasPng,
   renderShareCard
-} from "./shareCard.js?v=9";
+} from "./shareCard.js?v=10";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
 const SRC_KEY = "leash_mvp_src_v1";
+const COHORT_KEY = "leash_cohort_v1";
+const SHARE_SRC_TAG = "share1";
 const QUIZ_VERSION = 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * 100;
 
@@ -62,15 +64,24 @@ function trackCampaignEvent(suffix, title) {
   }
 }
 
+function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function getPublicShareUrl() {
   const base = PUBLIC_SITE_URL || (window.location.protocol.startsWith("http") ? `${window.location.origin}${window.location.pathname}` : "");
   if (!base) return "";
   const lang = getLang();
+  const params = new URLSearchParams();
   if (lang && lang !== "en") {
-    const sep = base.includes("?") ? "&" : "?";
-    return `${base}${sep}lang=${encodeURIComponent(lang)}`;
+    params.set("lang", lang);
   }
-  return base;
+  params.set("src", SHARE_SRC_TAG);
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}${params.toString()}`;
 }
 
 function resetCopyButton(btn) {
@@ -107,6 +118,39 @@ function flushAnalyticsQueue() {
   }
 }
 
+function trackDay2ReturnIfEligible() {
+  try {
+    const today = getLocalDateKey();
+    const raw = localStorage.getItem(COHORT_KEY);
+    if (!raw) {
+      const fresh = {
+        firstSrc: activeCampaignSrc || "direct",
+        firstVisitDay: today,
+        lastReturnDay: null
+      };
+      localStorage.setItem(COHORT_KEY, JSON.stringify(fresh));
+      return;
+    }
+    const cohort = JSON.parse(raw);
+    const firstSrc = sanitizeSrc(cohort.firstSrc) || "direct";
+    const firstVisitDay = typeof cohort.firstVisitDay === "string" ? cohort.firstVisitDay : today;
+    const lastReturnDay = typeof cohort.lastReturnDay === "string" ? cohort.lastReturnDay : null;
+
+    if (firstVisitDay < today && lastReturnDay !== today) {
+      localStorage.setItem(COHORT_KEY, JSON.stringify({ firstSrc, firstVisitDay, lastReturnDay: today }));
+      const hasDog = Boolean(state && state.adopted);
+      if (firstSrc !== "ios-test") {
+        trackEvent("event/return-day2", `Return day 2+ (${firstSrc}${hasDog ? ", adopted" : ""})`);
+      }
+      if (firstSrc !== "direct") {
+        trackEvent(`event/src/${firstSrc}/return-day2`, `Return day 2+ (${firstSrc}${hasDog ? ", adopted" : ""})`);
+      }
+    }
+  } catch {
+    // Ignore storage or JSON errors
+  }
+}
+
 function detectCampaignSrc() {
   try {
     const raw = new URLSearchParams(window.location.search).get("src");
@@ -119,6 +163,7 @@ function detectCampaignSrc() {
         // Ignore storage errors
       }
       trackEvent(`event/src/${clean}`, `Source: ${clean}`);
+      trackDay2ReturnIfEligible();
       return;
     }
   } catch {
@@ -131,6 +176,7 @@ function detectCampaignSrc() {
   } catch {
     // Ignore storage errors
   }
+  trackDay2ReturnIfEligible();
 }
 
 async function copyTextRobust(text) {
