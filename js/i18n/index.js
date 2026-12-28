@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js?v=10";
-import frPack from "./fr.js?v=10";
-import zhPack from "./zh.js?v=10";
+import esPack from "./es.js?v=11";
+import frPack from "./fr.js?v=11";
+import zhPack from "./zh.js?v=11";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -154,7 +154,13 @@ export const EN_UI = {
   toastMiss2: "Still waiting for one tiny block.",
   toastResetDay: "New day started!",
   toastWalkDone: "Walk logged! {name}’s bond grew +12%.",
-  confirmNewDog: "Switch to a new dog and retake the quiz?",
+  toastDogSafe: "{name} stays safe while you try the quiz.",
+  toastScheduleUpdated: "Updated {name}’s walk schedule!",
+  replaceTitle: "Replace {oldName} with {newName}?",
+  replaceBody: "Leash keeps one dog at a time. Switching resets {oldName}’s local progress ({streak}, {bond}% bond).",
+  replaceBodyWaitlist: "Leash keeps one dog at a time. Switching resets {oldName}’s local progress ({streak}, {bond}% bond). Your waitlist signup stays saved.",
+  btnKeepDog: "Keep {oldName}",
+  btnSwitchDog: "Switch to {newName}",
   shareCard: {
     eyebrow: "WHICH DOG WOULD ADOPT YOU?",
     matchBadge: "{pct}% MATCH",

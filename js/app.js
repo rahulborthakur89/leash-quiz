@@ -13,7 +13,7 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=10";
+} from "./i18n/index.js?v=11";
 import { matchDogs } from "./quizEngine.js";
 import {
   buildReplyText,
@@ -21,7 +21,7 @@ import {
   canvasToPngBlob,
   downloadCanvasPng,
   renderShareCard
-} from "./shareCard.js?v=10";
+} from "./shareCard.js?v=11";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
@@ -53,6 +53,7 @@ let state = loadState();
 let isAdvancingInline = false;
 let toastTimer = null;
 let activeCampaignSrc = null;
+let pendingReplaceAdoption = null;
 const copyResetTimers = new WeakMap();
 const pendingAnalytics = [];
 let analyticsRetryTimer = null;
@@ -879,17 +880,12 @@ function updateAdoptPledge() {
   document.getElementById("adopt-pledge").textContent = t("adoptPledge", { name: val });
 }
 
-function confirmAdoption(e) {
-  e.preventDefault();
-  const choice = getCurrentMatchChoice();
-  if (!choice) return;
-  const dog = getLocalizedDog(choice.dog);
-  const { plan } = choice;
+function formatStreakLabel(streak) {
+  const n = Number(streak) || 0;
+  return n === 1 ? t("statStreakUnit", { n }) : t("statStreakUnits", { n });
+}
 
-  const customName = document.getElementById("adopt-name-input").value.trim() || dog.name;
-  const morningTime = document.getElementById("adopt-am-time").value || "08:00";
-  const eveningTime = document.getElementById("adopt-pm-time").value || "17:30";
-
+function finalizeAdoption({ dog, plan, customName, morningTime, eveningTime }) {
   state.adopted = {
     dogId: dog.id,
     customName,
@@ -910,6 +906,67 @@ function confirmAdoption(e) {
   showToast(t("toastAdopted", { name: customName }));
   trackEvent("event/dog-adopted", `Adopted ${dog.id}`);
   trackCampaignEvent("adopted", `Adopted (${activeCampaignSrc})`);
+}
+
+function openReplaceModal(pending) {
+  const modal = document.getElementById("replace-dog-modal");
+  if (!modal || !state.adopted) {
+    finalizeAdoption(pending);
+    return;
+  }
+  pendingReplaceAdoption = pending;
+  const oldName = state.adopted.customName;
+  const newName = pending.customName;
+  const streakLabel = formatStreakLabel(state.adopted.streak);
+  const bondVal = state.adopted.bond ?? 12;
+  document.getElementById("replace-modal-title").textContent = t("replaceTitle", { oldName, newName });
+  document.getElementById("replace-modal-body").textContent = t(
+    state.waitlistEmail ? "replaceBodyWaitlist" : "replaceBody",
+    { oldName, newName, streak: streakLabel, bond: bondVal }
+  );
+  const keepBtn = document.getElementById("btn-replace-keep");
+  const confirmBtn = document.getElementById("btn-replace-confirm");
+  keepBtn.textContent = t("btnKeepDog", { oldName });
+  confirmBtn.textContent = t("btnSwitchDog", { newName });
+  modal.hidden = false;
+  keepBtn.focus();
+}
+
+function closeReplaceModal() {
+  const modal = document.getElementById("replace-dog-modal");
+  if (modal) modal.hidden = true;
+  pendingReplaceAdoption = null;
+}
+
+function confirmAdoption(e) {
+  e.preventDefault();
+  const choice = getCurrentMatchChoice();
+  if (!choice) return;
+  const dog = getLocalizedDog(choice.dog);
+  const { plan } = choice;
+
+  const customName = document.getElementById("adopt-name-input").value.trim() || dog.name;
+  const morningTime = document.getElementById("adopt-am-time").value || "08:00";
+  const eveningTime = document.getElementById("adopt-pm-time").value || "17:30";
+
+  if (state.adopted) {
+    if (state.adopted.dogId === dog.id) {
+      state.adopted.customName = customName;
+      state.adopted.morningTime = morningTime;
+      state.adopted.eveningTime = eveningTime;
+      state.adopted.plan = plan;
+      saveState();
+      syncLandingResumeBtn();
+      renderHome();
+      showView("home");
+      showToast(t("toastScheduleUpdated", { name: customName }));
+      return;
+    }
+    openReplaceModal({ dog, plan, customName, morningTime, eveningTime });
+    return;
+  }
+
+  finalizeAdoption({ dog, plan, customName, morningTime, eveningTime });
 }
 
 /* ---------- Home View ---------- */
@@ -1424,11 +1481,37 @@ function bindEvents() {
     showToast(t("toastResetDay"));
   });
   document.getElementById("btn-new-dog").addEventListener("click", () => {
-    if (!confirm(t("confirmNewDog"))) return;
-    state = defaultState();
-    saveState();
-    syncLandingResumeBtn();
+    const keepName = state.adopted ? state.adopted.customName : "";
     startQuiz();
+    if (keepName) showToast(t("toastDogSafe", { name: keepName }));
+  });
+
+  const replaceModal = document.getElementById("replace-dog-modal");
+  const keepBtn = document.getElementById("btn-replace-keep");
+  const confirmReplaceBtn = document.getElementById("btn-replace-confirm");
+  if (keepBtn) {
+    keepBtn.addEventListener("click", () => {
+      closeReplaceModal();
+      renderHome();
+      showView("home");
+    });
+  }
+  if (confirmReplaceBtn) {
+    confirmReplaceBtn.addEventListener("click", () => {
+      const next = pendingReplaceAdoption;
+      closeReplaceModal();
+      if (next) finalizeAdoption(next);
+    });
+  }
+  if (replaceModal) {
+    replaceModal.addEventListener("click", (e) => {
+      if (e.target === replaceModal) closeReplaceModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && replaceModal && !replaceModal.hidden) {
+      closeReplaceModal();
+    }
   });
 
   document.getElementById("btn-demo-500").addEventListener("click", () => addWalkSteps(500));

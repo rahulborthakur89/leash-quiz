@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
   <script data-goatcounter="https://leash.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -462,8 +462,19 @@
     Leash · No account needed · No ads · Built in public by Rahul.
   </footer>
 
+  <div id="replace-dog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="replace-modal-title" hidden>
+    <div class="modal-card">
+      <h2 id="replace-modal-title" class="modal-title"></h2>
+      <p id="replace-modal-body" class="modal-body"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-block" id="btn-replace-keep"></button>
+        <button type="button" class="btn btn-coral btn-block" id="btn-replace-confirm"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=11"></script>
+  <script type="module" src="js/app.js?v=12"></script>
 </body>
 </html>
