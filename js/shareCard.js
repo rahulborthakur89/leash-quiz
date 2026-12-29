@@ -1,7 +1,7 @@
 /* Leash — Playful 1200x675 X-ready PNG share card generator (HTML5 Canvas, localized) */
 
 import { loadDogSvgImage } from "./dogArt.js";
-import { getLang, getLocalizedDog, getShareStrings } from "./i18n/index.js?v=11";
+import { getLang, getLocalizedDog, getShareStrings } from "./i18n/index.js?v=12";
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();

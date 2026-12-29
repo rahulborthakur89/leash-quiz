@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js?v=11";
-import frPack from "./fr.js?v=11";
-import zhPack from "./zh.js?v=11";
+import esPack from "./es.js?v=12";
+import frPack from "./fr.js?v=12";
+import zhPack from "./zh.js?v=12";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -161,6 +161,22 @@ export const EN_UI = {
   replaceBodyWaitlist: "Leash keeps one dog at a time. Switching resets {oldName}’s local progress ({streak}, {bond}% bond). Your waitlist signup stays saved.",
   btnKeepDog: "Keep {oldName}",
   btnSwitchDog: "Switch to {newName}",
+  rerollHint: "Not sure? 1 runner-up swap below · or retake anytime ↓",
+  tomorrowEyebrow: "Tomorrow’s gentle goal",
+  tomorrowTitle: "10 minutes with {name}, {anchor}",
+  tomorrowSub: "{date} · {time} · Saved only in your calendar — never on your share card.",
+  tomorrowBtnIcs: "Add tomorrow’s walk (.ics)",
+  tomorrowIcsNote: "No account, no push permissions — opens right in Apple/Google Calendar.",
+  tomorrowAnchorEarly: "after coffee",
+  tomorrowAnchorRushed: "before your first meeting",
+  tomorrowAnchorSnooze: "after your last snooze",
+  tomorrowAnchorChaotic: "whenever the morning breaks — {name}’ll be napping until then",
+  icsSummary: "10-min walk with {name} 🐾",
+  icsDescription: "First gentle walk with {name} ({anchor}). Naps, never guilt — even 10 minutes counts.\n\nReopen Leash: {url}",
+  toastIcsOk: "Calendar invite ready — see you tomorrow with {name}!",
+  toastIcsFallback: "In-app browser blocked the file — open in Safari/Chrome or copy the details below.",
+  icsFallbackLabel: "Calendar download blocked here — copy tomorrow’s walk note:",
+  stage2AgingLine: "Grows old with you. Silver muzzle, shared memories, no goodbyes.",
   shareCard: {
     eyebrow: "WHICH DOG WOULD ADOPT YOU?",
     matchBadge: "{pct}% MATCH",

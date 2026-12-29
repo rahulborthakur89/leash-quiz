@@ -820,6 +820,27 @@ select {
   color: var(--coral);
 }
 
+.stage2-aging-line {
+  margin: 18px auto 0;
+  max-width: 48ch;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f3e2b5;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+
+.stage2-aging-inline {
+  margin: 10px 0 2px;
+  padding: 9px 12px;
+  background: var(--honey);
+  color: var(--honey-ink);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
 /* Roster */
 .roster-section {
   padding-top: 42px;
@@ -1126,6 +1147,90 @@ select {
   padding: 7px 14px;
   border-radius: var(--r-pill);
   margin-top: 6px;
+}
+
+.reroll-hint {
+  display: block;
+  margin: 0 auto 4px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  border-radius: var(--r-pill);
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.reroll-hint:hover {
+  color: var(--ink);
+  background: rgba(30, 59, 46, 0.06);
+}
+
+.reroll-hint[hidden] {
+  display: none;
+}
+
+.tomorrow-card {
+  background: var(--card);
+  border: 2px solid var(--card-border-strong);
+  border-radius: var(--r-lg);
+  padding: 22px 22px 20px;
+  box-shadow: inset 0 6px 0 var(--gold), var(--shadow-card);
+  overflow: hidden;
+}
+
+.tomorrow-eyebrow {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--honey-ink);
+  background: var(--honey);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  margin-bottom: 8px;
+}
+
+.tomorrow-title {
+  font-size: 1.14rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.3;
+  margin: 0 0 6px;
+}
+
+.tomorrow-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-body);
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+
+.tomorrow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tomorrow-ics-note {
+  margin: 8px 0 0;
+  text-align: left;
+}
+
+.reveal-share-inline {
+  text-align: center;
+  padding: 2px 0;
+}
+
+.reveal-share-inline .reveal-quick-reply {
+  margin-top: 0;
 }
 
 .reveal-dog-hero {

@@ -13,7 +13,7 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=11";
+} from "./i18n/index.js?v=12";
 import { matchDogs } from "./quizEngine.js";
 import {
   buildReplyText,
@@ -21,13 +21,14 @@ import {
   canvasToPngBlob,
   downloadCanvasPng,
   renderShareCard
-} from "./shareCard.js?v=11";
+} from "./shareCard.js?v=12";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
 const SRC_KEY = "leash_mvp_src_v1";
 const COHORT_KEY = "leash_cohort_v1";
 const SHARE_SRC_TAG = "share1";
+const ICS_SRC_TAG = "ics1";
 const QUIZ_VERSION = 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * 100;
 
@@ -72,7 +73,7 @@ function getLocalDateKey(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
-function getPublicShareUrl() {
+function getPublicShareUrl(srcTag = SHARE_SRC_TAG) {
   const base = PUBLIC_SITE_URL || (window.location.protocol.startsWith("http") ? `${window.location.origin}${window.location.pathname}` : "");
   if (!base) return "";
   const lang = getLang();
@@ -80,9 +81,163 @@ function getPublicShareUrl() {
   if (lang && lang !== "en") {
     params.set("lang", lang);
   }
-  params.set("src", SHARE_SRC_TAG);
+  params.set("src", srcTag);
   const sep = base.includes("?") ? "&" : "?";
   return `${base}${sep}${params.toString()}`;
+}
+
+const Q2_MORNING_ANCHORS = [
+  { id: "early", key: "tomorrowAnchorEarly", time: "07:00" },
+  { id: "rushed", key: "tomorrowAnchorRushed", time: "07:45" },
+  { id: "snooze", key: "tomorrowAnchorSnooze", time: "08:30" },
+  { id: "chaotic", key: "tomorrowAnchorChaotic", time: "09:15" }
+];
+
+const Q2_KEY_TO_INDEX = { A: 0, B: 1, C: 2, D: 3 };
+
+function getMorningRoutineAnchor(dog, name) {
+  const qIdx = QUESTIONS.findIndex((q) => q.id === "mornings");
+  let idx = null;
+  if (qIdx >= 0) {
+    const rawIdx = state.answerIndices?.[qIdx];
+    if (typeof rawIdx === "number" && rawIdx >= 0 && rawIdx < Q2_MORNING_ANCHORS.length) {
+      idx = rawIdx;
+    } else {
+      const key = state.answers?.[qIdx]?.key;
+      if (key && key in Q2_KEY_TO_INDEX) idx = Q2_KEY_TO_INDEX[key];
+    }
+  }
+  if (idx === null) {
+    idx = dog && dog.traits?.morning <= 2 ? 2 : 1;
+  }
+  const meta = Q2_MORNING_ANCHORS[idx] || Q2_MORNING_ANCHORS[1];
+  return {
+    id: meta.id,
+    time: meta.time,
+    anchorText: t(meta.key, { name: name || dog?.name || "Leash" })
+  };
+}
+
+function getTomorrowLocalDate() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function formatTomorrowDateLabel(date) {
+  const lang = getLang();
+  const locale = lang === "zh" ? "zh-CN" : lang === "fr" ? "fr-CA" : lang === "es" ? "es-ES" : "en-US";
+  try {
+    return new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric" }).format(date);
+  } catch {
+    return getLocalDateKey(date);
+  }
+}
+
+function escapeIcsText(str) {
+  return String(str)
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+function formatIcsLocalDateTime(date, hhmm) {
+  const [hh, mm] = String(hhmm || "08:00").split(":");
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}${m}${d}T${String(hh).padStart(2, "0")}${String(mm).padStart(2, "0")}00`;
+}
+
+function formatIcsUtcStamp(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
+}
+
+function buildTomorrowIcs({ dog, name, anchorInfo, date }) {
+  const url = getPublicShareUrl(ICS_SRC_TAG);
+  const summary = t("icsSummary", { name });
+  const description = t("icsDescription", { name, anchor: anchorInfo.anchorText, url });
+  const dtStart = formatIcsLocalDateTime(date, anchorInfo.time);
+  const uid = `leash-${dog.id}-${getLocalDateKey(date)}-${anchorInfo.time.replace(":", "")}@leash.app`;
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Leash//Walk Reminder//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${formatIcsUtcStamp()}`,
+    `DTSTART:${dtStart}`,
+    "DURATION:PT10M",
+    `SUMMARY:${escapeIcsText(summary)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    `URL:${url}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT5M",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeIcsText(summary)}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  return {
+    ics: `${lines.join("\r\n")}\r\n`,
+    summary,
+    plainText: `${summary}\n${formatTomorrowDateLabel(date)} · ${anchorInfo.time}\n\n${description}`,
+    url
+  };
+}
+
+function isLikelyRestrictedInAppWebview() {
+  const ua = navigator.userAgent || "";
+  return /\b(Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Twitter|Line\/|MicroMessenger)\b/i.test(ua);
+}
+
+function handleDownloadIcs() {
+  const choice = getCurrentMatchChoice();
+  if (!choice) return;
+  const dog = getLocalizedDog(choice.dog);
+  const name = getActiveDisplayName(dog);
+  const anchorInfo = getMorningRoutineAnchor(dog, name);
+  const tomorrow = getTomorrowLocalDate();
+  const { ics, plainText } = buildTomorrowIcs({ dog, name, anchorInfo, date: tomorrow });
+  const fallbackWrap = document.getElementById("ics-fallback-wrap");
+  const fallbackInput = document.getElementById("ics-fallback-input");
+  if (fallbackInput) fallbackInput.value = plainText;
+
+  trackEvent("event/ics-downloaded", `ICS downloaded (${dog.id}, ${anchorInfo.id}, ${getLang()})`);
+  trackCampaignEvent("ics-downloaded", `ICS downloaded (${activeCampaignSrc}, ${anchorInfo.id})`);
+
+  const filename = `leash-walk-${dog.id}-${getLocalDateKey(tomorrow)}.ics`;
+  let downloadTriggered = false;
+  try {
+    const a = document.createElement("a");
+    if (typeof a.download === "string" && typeof Blob !== "undefined" && typeof URL?.createObjectURL === "function") {
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      a.href = blobUrl;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+      downloadTriggered = true;
+    }
+  } catch {
+    downloadTriggered = false;
+  }
+
+  if (downloadTriggered && !isLikelyRestrictedInAppWebview()) {
+    if (fallbackWrap) fallbackWrap.hidden = true;
+    showToast(t("toastIcsOk", { name }));
+  } else {
+    if (fallbackWrap) fallbackWrap.hidden = false;
+    showToast(t("toastIcsFallback"));
+  }
 }
 
 function resetCopyButton(btn) {
@@ -424,6 +579,9 @@ function applyStaticTranslations() {
     s2Cards[3].querySelector("p").textContent = t("stage2Item4Body");
   }
   setText("#btn-stage2-cta", t("stage2Cta"));
+  setText("#landing-stage2-aging", t("stage2AgingLine"));
+  setText("#reveal-stage2-aging", t("stage2AgingLine"));
+  setText("#home-stage2-aging", t("stage2AgingLine"));
 
   const miniBullets = [
     t("stage2Item1Title"),
@@ -457,7 +615,12 @@ function applyStaticTranslations() {
   }
 
   setText("#view-matching h2", t("matchingTitle"));
+  setText("#reroll-hint", t("rerollHint"));
   setText("#view-reveal .why-card h3", t("whyTitle"));
+  setText("#tomorrow-eyebrow", t("tomorrowEyebrow"));
+  setText("#btn-download-ics", t("tomorrowBtnIcs"));
+  setText("#tomorrow-ics-note", t("tomorrowIcsNote"));
+  setText("#ics-fallback-label", t("icsFallbackLabel"));
   setText("#btn-reroll", t("btnReroll"));
   setText("#btn-scroll-share", t("linkShareCard"));
   setText("#btn-retake", t("btnRetake"));
@@ -800,6 +963,23 @@ function renderReveal() {
     .map((line) => `<li>${PAW_SVG}<span>${line}</span></li>`)
     .join("");
 
+  // Tomorrow's Q2 routine-anchored gentle goal (kept OFF the evergreen PNG)
+  const anchorInfo = getMorningRoutineAnchor(dog, name);
+  const tomorrow = getTomorrowLocalDate();
+  const tomorrowTitle = document.getElementById("tomorrow-title");
+  const tomorrowSub = document.getElementById("tomorrow-sub");
+  if (tomorrowTitle) tomorrowTitle.textContent = t("tomorrowTitle", { name, anchor: anchorInfo.anchorText });
+  if (tomorrowSub) {
+    tomorrowSub.textContent = t("tomorrowSub", {
+      date: formatTomorrowDateLabel(tomorrow),
+      time: anchorInfo.time
+    });
+  }
+  const icsWrap = document.getElementById("ics-fallback-wrap");
+  const icsInput = document.getElementById("ics-fallback-input");
+  if (icsWrap) icsWrap.hidden = true;
+  if (icsInput) icsInput.value = buildTomorrowIcs({ dog, name, anchorInfo, date: tomorrow }).plainText;
+
   const labelEl = document.getElementById("name-picker-label");
   if (labelEl) labelEl.textContent = dog.pronounObj === "her" ? t("shelterCallsHer") : t("shelterCallsHim");
   const nameOptions = dog.altNames || [dog.name];
@@ -813,13 +993,19 @@ function renderReveal() {
 
   const rerollBtn = document.getElementById("btn-reroll");
   const rerollNote = document.getElementById("reroll-note");
+  const rerollHint = document.getElementById("reroll-hint");
   if (state.usedReroll) {
     rerollBtn.hidden = true;
     rerollNote.hidden = false;
     rerollNote.textContent = t("rerollNote");
+    if (rerollHint) rerollHint.hidden = true;
   } else {
     rerollBtn.hidden = false;
     rerollNote.hidden = true;
+    if (rerollHint) {
+      rerollHint.hidden = false;
+      rerollHint.textContent = t("rerollHint");
+    }
   }
 
   // Waitlist
@@ -869,7 +1055,7 @@ function openAdopt() {
   document.getElementById("adopt-dog-wrap").innerHTML = getDogSvg(dog.id, "waiting");
   document.getElementById("adopt-bubble").textContent = dog.bubbleQuote;
   document.getElementById("adopt-name-input").value = name;
-  document.getElementById("adopt-am-time").value = dog.traits.morning <= 2 ? "08:30" : "08:00";
+  document.getElementById("adopt-am-time").value = getMorningRoutineAnchor(dog, name).time;
   document.getElementById("adopt-pm-time").value = "17:30";
   updateAdoptPledge();
   showView("adopt");
@@ -1300,6 +1486,18 @@ function bindEvents() {
     showToast(t("toastReroll"));
     trackEvent("event/reroll-used", "Reroll used");
   });
+
+  const rerollHintBtn = document.getElementById("reroll-hint");
+  if (rerollHintBtn) {
+    rerollHintBtn.addEventListener("click", () => {
+      document.getElementById("btn-reroll")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  const downloadIcsBtn = document.getElementById("btn-download-ics");
+  if (downloadIcsBtn) {
+    downloadIcsBtn.addEventListener("click", handleDownloadIcs);
+  }
 
   document.getElementById("btn-scroll-share").addEventListener("click", () => {
     document.getElementById("share-section").scrollIntoView({ behavior: "smooth" });

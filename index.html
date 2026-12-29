@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
   <script data-goatcounter="https://leash.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -122,7 +122,8 @@
             <p>Your step data stays on your phone. No ads, and missed days just mean extra naps.</p>
           </div>
         </div>
-        <div style="text-align: center; margin-top: 22px;">
+        <p id="landing-stage2-aging" class="stage2-aging-line">Grows old with you. Silver muzzle, shared memories, no goodbyes.</p>
+        <div style="text-align: center; margin-top: 18px;">
           <button type="button" class="btn btn-primary btn-sm" id="btn-stage2-cta">Meet your dog &amp; join early beta</button>
         </div>
       </div>
@@ -200,19 +201,12 @@
       <div class="reveal-shell">
         <div class="reveal-top-meta">
           <span id="reveal-match-badge" class="match-pill">96% match</span>
+          <button type="button" id="reroll-hint" class="reroll-hint" hidden>Not sure? 1 runner-up swap below · or retake anytime ↓</button>
           <div id="reveal-dog-hero" class="reveal-dog-hero"></div>
           <h1 id="reveal-name" class="reveal-headline"></h1>
           <p id="reveal-tagline" class="reveal-tagline"></p>
           <div id="reveal-trait-chips" class="trait-chips"></div>
           <span id="reroll-note" class="reroll-note" hidden></span>
-          <div class="reveal-quick-reply">
-            <button type="button" class="btn btn-primary btn-sm btn-native-share" id="btn-native-share-top">Share card</button>
-            <button type="button" class="btn btn-secondary btn-sm btn-copy-reply" id="btn-copy-reply-top">Copy my match</button>
-          </div>
-          <div id="reply-fallback-top-wrap" class="reply-fallback reply-fallback-top" hidden>
-            <label class="reply-fallback-label" for="reply-fallback-top-input" id="reply-fallback-top-label">Clipboard blocked here — tap &amp; copy your match:</label>
-            <textarea id="reply-fallback-top-input" class="reply-fallback-input" rows="3" aria-label="My match"></textarea>
-          </div>
         </div>
 
         <article class="story-card">
@@ -225,6 +219,31 @@
           <h3>Why you two fit</h3>
           <ul id="reveal-fit-list" class="paw-list"></ul>
         </article>
+
+        <article class="tomorrow-card" id="tomorrow-goal-card">
+          <span id="tomorrow-eyebrow" class="tomorrow-eyebrow">Tomorrow’s gentle goal</span>
+          <h3 id="tomorrow-title" class="tomorrow-title"></h3>
+          <p id="tomorrow-sub" class="tomorrow-sub"></p>
+          <div class="tomorrow-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-download-ics">Add tomorrow’s walk (.ics)</button>
+          </div>
+          <p id="tomorrow-ics-note" class="tiny-note tomorrow-ics-note">No account, no push permissions — opens right in Apple/Google Calendar.</p>
+          <div id="ics-fallback-wrap" class="reply-fallback" hidden>
+            <label class="reply-fallback-label" for="ics-fallback-input" id="ics-fallback-label">Calendar download blocked here — copy tomorrow’s walk note:</label>
+            <textarea id="ics-fallback-input" class="reply-fallback-input" rows="4" aria-label="Tomorrow's walk"></textarea>
+          </div>
+        </article>
+
+        <div class="reveal-share-inline">
+          <div class="reveal-quick-reply">
+            <button type="button" class="btn btn-primary btn-sm btn-native-share" id="btn-native-share-top">Share card</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-reply" id="btn-copy-reply-top">Copy my match</button>
+          </div>
+          <div id="reply-fallback-top-wrap" class="reply-fallback reply-fallback-top" hidden>
+            <label class="reply-fallback-label" for="reply-fallback-top-input" id="reply-fallback-top-label">Clipboard blocked here — tap &amp; copy your match:</label>
+            <textarea id="reply-fallback-top-input" class="reply-fallback-input" rows="3" aria-label="My match"></textarea>
+          </div>
+        </div>
 
         <div class="name-picker-wrap">
           <p id="name-picker-label" class="name-picker-label">The shelter calls him…</p>
@@ -271,6 +290,7 @@
               <li>Streaks, milestones &amp; new sniff-stop stories</li>
               <li>Private on your phone · No ads · Naps, never guilt</li>
             </ul>
+            <p id="reveal-stage2-aging" class="stage2-aging-inline">Grows old with you. Silver muzzle, shared memories, no goodbyes.</p>
             <div id="waitlist-form-wrap">
               <form id="waitlist-form" class="waitlist-form">
                 <label class="sr-only" for="waitlist-email">Email address</label>
@@ -384,6 +404,7 @@
             <li>Streaks, milestones &amp; new sniff-stop stories</li>
             <li>Private on your phone · No ads · Naps, never guilt</li>
           </ul>
+          <p id="home-stage2-aging" class="stage2-aging-inline">Grows old with you. Silver muzzle, shared memories, no goodbyes.</p>
           <div id="home-waitlist-form-wrap">
             <form id="home-waitlist-form" class="waitlist-form">
               <label class="sr-only" for="home-waitlist-email">Email address</label>
@@ -475,6 +496,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=12"></script>
+  <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>
