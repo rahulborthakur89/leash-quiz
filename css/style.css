@@ -502,6 +502,15 @@ select {
   border-radius: var(--r-md);
 }
 
+.daily-stretch-line {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: var(--forest);
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1.5px solid rgba(35, 71, 54, 0.14);
+}
+
 .why-card {
   background: var(--forest);
   color: var(--forest-ink);

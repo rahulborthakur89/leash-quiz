@@ -950,14 +950,30 @@ function renderReveal() {
 
   document.getElementById("reveal-story-title").textContent = t("storyTitle", { name });
   document.getElementById("reveal-backstory").textContent = dog.backstory.replaceAll(dog.name, name);
-  document.getElementById("reveal-daily-needs").textContent =
-    `${t("dailyNeedsPrefix")} ${t("dailyNeedsDetail", {
+  const dailyNeedsEl = document.getElementById("reveal-daily-needs");
+  if (dailyNeedsEl) {
+    const pct = plan.currentSteps
+      ? Math.round(((plan.dailySteps - plan.currentSteps) / plan.currentSteps) * 100)
+      : plan.stretchPct;
+    dailyNeedsEl.innerHTML = "";
+    const stretchEl = document.createElement("div");
+    stretchEl.className = "daily-stretch-line";
+    stretchEl.textContent = t("dailyStretchLine", {
+      from: plan.currentSteps.toLocaleString(),
+      to: plan.dailySteps.toLocaleString(),
+      name,
+      pct
+    });
+    const detailEl = document.createElement("div");
+    detailEl.textContent = `${t("dailyNeedsPrefix")} ${t("dailyNeedsDetail", {
       vibe: dog.walkVibe,
       am: plan.morningMin,
       amSteps: plan.morningSteps.toLocaleString(),
       pm: plan.eveningMin,
       pmSteps: plan.eveningSteps.toLocaleString()
     })}`;
+    dailyNeedsEl.append(stretchEl, detailEl);
+  }
 
   document.getElementById("reveal-fit-list").innerHTML = fitLines
     .map((line) => `<li>${PAW_SVG}<span>${line}</span></li>`)

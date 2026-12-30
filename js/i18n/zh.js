@@ -41,6 +41,7 @@ export default {
     matchBadge: "{pct}% 契合",
     rerollNote: "工作人员看到你偷看了隔壁那只——这是你的第二匹配！",
     storyTitle: "{name} 的小故事",
+    dailyStretchLine: "和 {name} 每天 {from} → {to} 步（+{pct}%）",
     dailyNeedsPrefix: "每日需求：",
     dailyNeedsDetail: "{vibe} 早上约 {am} 分钟（{amSteps} 步）+ 晚上约 {pm} 分钟（{pmSteps} 步）。",
     whyTitle: "为什么你们俩绝配",

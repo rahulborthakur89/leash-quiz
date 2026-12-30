@@ -44,6 +44,7 @@ export const EN_UI = {
   matchBadge: "{pct}% match",
   rerollNote: "Shelter staff noticed you glanced at the next kennel — runner-up!",
   storyTitle: "{name}’s story",
+  dailyStretchLine: "{from} → {to} steps with {name} (+{pct}%)",
   dailyNeedsPrefix: "Daily needs:",
   dailyNeedsDetail: "{vibe} About {am} min AM ({amSteps} steps) + {pm} min PM ({pmSteps} steps).",
   whyTitle: "Why you two fit",

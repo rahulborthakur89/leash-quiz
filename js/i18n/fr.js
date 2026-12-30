@@ -41,6 +41,7 @@ export default {
     matchBadge: "{pct} % compatible",
     rerollNote: "Le refuge t’a vu jeter un œil au box d’à côté — voici ton deuxième choix !",
     storyTitle: "L’histoire de {name}",
+    dailyStretchLine: "{from} → {to} pas avec {name} (+{pct} %)",
     dailyNeedsPrefix: "Besoins du jour :",
     dailyNeedsDetail: "{vibe} Environ {am} min le matin ({amSteps} pas) + {pm} min le soir ({pmSteps} pas).",
     whyTitle: "Pourquoi vous allez bien ensemble",

@@ -41,6 +41,7 @@ export default {
     matchBadge: "{pct}% afinidad",
     rerollNote: "El refugio te vio mirar la jaula de al lado — ¡tu segunda opción!",
     storyTitle: "La historia de {name}",
+    dailyStretchLine: "{from} → {to} pasos con {name} (+{pct}%)",
     dailyNeedsPrefix: "Necesidades diarias:",
     dailyNeedsDetail: "{vibe} Unos {am} min por la mañana ({amSteps} pasos) + {pm} min por la tarde ({pmSteps} pasos).",
     whyTitle: "Por qué encajan tan bien",
