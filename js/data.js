@@ -130,7 +130,8 @@ export const QUESTIONS = [
       { key: "B", label: "Busy or unpredictable hours", sub: "Work, commuting, travel, or parenting", reason: "no_time" },
       { key: "C", label: "Allergies, partner, or roommates", sub: "Not everyone in the house is on board", reason: "allergies" },
       { key: "D", label: "Not ready for the real-world commitment", sub: "Cost, vet bills, or timing", reason: "not_ready" },
-      { key: "E", label: "Still missing an old dog — or just dreaming", sub: "Already have one, or just here for the vibe", reason: "dreaming" }
+      { key: "E", label: "Still missing an old dog — or just dreaming", sub: "Already have one, or just here for the vibe", reason: "dreaming" },
+      { key: "F", label: "Not really a dog person", sub: "Fair — pick an honorary dog instead", reason: "not_dog_person", honoraryTrigger: true }
     ]
   }
 ];

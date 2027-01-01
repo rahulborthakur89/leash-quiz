@@ -1,7 +1,17 @@
 /* Leash — Playful 1200x675 X-ready PNG share card generator (HTML5 Canvas, localized) */
 
 import { loadDogSvgImage } from "./dogArt.js";
-import { getLang, getLocalizedDog, getShareStrings } from "./i18n/index.js?v=12";
+import { getLang, getLocalizedDog, getShareStrings, t } from "./i18n/index.js?v=13";
+
+function loadImageUrl(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -64,7 +74,7 @@ export async function renderShareCard(canvas, matchResult, displayName = null, l
   const isCjk = lang === "zh";
   const fontFam = isCjk ? '"Noto Sans SC", "Nunito", sans-serif' : '"Nunito", "Noto Sans SC", sans-serif';
   const s = getShareStrings();
-  const dog = getLocalizedDog(matchResult.dog);
+  const dog = matchResult.dog?.isHonorary ? matchResult.dog : getLocalizedDog(matchResult.dog);
   const { matchPct, plan } = matchResult;
   const fitLines = localizedFits || matchResult.fitLines;
   const name = (displayName || dog.name).trim() || dog.name;
@@ -105,20 +115,44 @@ export async function renderShareCard(canvas, matchResult, displayName = null, l
   ctx.stroke();
 
   // Match pill
-  const badgeText = s.matchBadge.replace("{pct}", String(matchPct));
+  const badgeTemplate = dog.isHonorary
+    ? (dog.isDisguise ? t("honoraryShareDisguiseBadge", { pct: matchPct }) : t("honoraryShareBadge", { pct: matchPct }))
+    : s.matchBadge.replace("{pct}", String(matchPct));
+  const badgeText = badgeTemplate;
   ctx.font = `800 20px ${fontFam}`;
   const badgeW = ctx.measureText(badgeText).width + 44;
   const badgeX = 50 + (460 - badgeW) / 2;
   drawRoundedRect(ctx, badgeX, 82, badgeW, 44, 22);
-  ctx.fillStyle = dog.popColor || "#E1644B";
+  ctx.fillStyle = dog.isDisguise ? "#EAB03E" : (dog.popColor || "#E1644B");
   ctx.fill();
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = dog.isDisguise ? "#1E3B2E" : "#FFFFFF";
   ctx.textBaseline = "middle";
   ctx.fillText(badgeText, badgeX + 22, 105);
 
   try {
-    const img = await loadDogSvgImage(dog.id, "waiting");
-    ctx.drawImage(img, 105, 146, 350, 326);
+    if (dog.isHonorary && dog.image) {
+      const img = await loadImageUrl(dog.image);
+      const px = 115;
+      const py = 148;
+      const ps = 330;
+      ctx.save();
+      drawRoundedRect(ctx, px, py, ps, ps, 28);
+      ctx.clip();
+      ctx.drawImage(img, px, py, ps, ps);
+      if (dog.isDisguise && dog.disguisedLabel) {
+        ctx.translate(px + ps * 0.5, py + ps * 0.692);
+        ctx.rotate(-0.044);
+        ctx.font = `900 15px ${fontFam}`;
+        ctx.fillStyle = "#3D2C1C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(dog.disguisedLabel, 0, 0, ps * 0.23);
+      }
+      ctx.restore();
+    } else {
+      const img = await loadDogSvgImage(dog.id, "waiting");
+      ctx.drawImage(img, 105, 146, 350, 326);
+    }
   } catch {
     // Graceful skip
   }
@@ -212,7 +246,7 @@ export async function renderShareCard(canvas, matchResult, displayName = null, l
 
 export function buildShareCaption(matchResult, displayName = null, siteUrl = "") {
   const s = getShareStrings();
-  const dog = getLocalizedDog(matchResult.dog);
+  const dog = matchResult.dog?.isHonorary ? matchResult.dog : getLocalizedDog(matchResult.dog);
   const { matchPct, plan } = matchResult;
   const name = (displayName || dog.name).trim() || dog.name;
   const lineMatch = s.captionMatch
@@ -228,7 +262,7 @@ export function buildShareCaption(matchResult, displayName = null, siteUrl = "")
 
 export function buildReplyText(matchResult, displayName = null) {
   const s = getShareStrings();
-  const dog = getLocalizedDog(matchResult.dog);
+  const dog = matchResult.dog?.isHonorary ? matchResult.dog : getLocalizedDog(matchResult.dog);
   const { matchPct, plan } = matchResult;
   const name = (displayName || dog.name).trim() || dog.name;
   const template = s.replyTemplate || "I got {name} ({breed}, {pct}% match) — {am}m AM + {pm}m PM walks 🐾";

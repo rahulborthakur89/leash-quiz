@@ -4,6 +4,12 @@ import { PUBLIC_SITE_URL, WAITLIST_ENDPOINT } from "./config.js";
 import { DOGS, QUESTIONS } from "./data.js";
 import { getDogSvg } from "./dogArt.js";
 import {
+  getHonoraryList,
+  getLocalizedHonorary,
+  isHonoraryId,
+  resolveHonoraryPet
+} from "./honorary.js?v=1";
+import {
   buildLocalizedFitLines,
   consumeAutoDetectedToast,
   detectInitialLang,
@@ -13,15 +19,15 @@ import {
   getLocalizedQuestion,
   setLang,
   t
-} from "./i18n/index.js?v=12";
-import { matchDogs } from "./quizEngine.js";
+} from "./i18n/index.js?v=13";
+import { computeWalkPlan, matchDogs } from "./quizEngine.js";
 import {
   buildReplyText,
   buildShareCaption,
   canvasToPngBlob,
   downloadCanvasPng,
   renderShareCard
-} from "./shareCard.js?v=12";
+} from "./shareCard.js?v=13";
 
 const STORAGE_KEY = "leash_mvp_state_v2";
 const WAITLIST_KEY = "leash_mvp_waitlist_v1";
@@ -199,7 +205,7 @@ function isLikelyRestrictedInAppWebview() {
 function handleDownloadIcs() {
   const choice = getCurrentMatchChoice();
   if (!choice) return;
-  const dog = getLocalizedDog(choice.dog);
+  const dog = resolveDogObj(choice.dog);
   const name = getActiveDisplayName(dog);
   const anchorInfo = getMorningRoutineAnchor(dog, name);
   const tomorrow = getTomorrowLocalDate();
@@ -367,7 +373,9 @@ async function handleCopyReply({ btn, fallbackWrap, fallbackInput, placement }) 
   const edited = fallbackWrap && !fallbackWrap.hidden && fallbackInput?.value.trim()
     ? fallbackInput.value.trim()
     : "";
-  const replyText = edited || buildReplyText(choice, getActiveDisplayName(choice.dog));
+  const locDog = resolveDogObj(choice.dog);
+  const locChoice = locDog.isHonorary ? { ...choice, dog: locDog } : choice;
+  const replyText = edited || buildReplyText(locChoice, getActiveDisplayName(locDog));
 
   const ok = await copyTextRobust(replyText);
   if (ok) {
@@ -402,9 +410,11 @@ async function handleCopyReply({ btn, fallbackWrap, fallbackInput, placement }) 
 async function handleNativeShare(placement) {
   const choice = getCurrentMatchChoice();
   if (!choice) return;
-  const name = getActiveDisplayName(choice.dog);
+  const locDog = resolveDogObj(choice.dog);
+  const locChoice = locDog.isHonorary ? { ...choice, dog: locDog } : choice;
+  const name = getActiveDisplayName(locDog);
   const url = getPublicShareUrl();
-  const replyText = buildReplyText(choice, name);
+  const replyText = buildReplyText(locChoice, name);
   const fullText = url ? `${replyText}\n${url}` : replyText;
   const canvas = document.getElementById("share-card-canvas");
 
@@ -529,8 +539,35 @@ function getActiveDisplayName(dog) {
   return state.chosenName || dog.name;
 }
 
+function resolveDogObj(dogOrId, disguisedLabel = null) {
+  if (dogOrId && typeof dogOrId === "object") {
+    if (dogOrId.isHonorary) return getLocalizedHonorary(dogOrId.id, dogOrId.disguisedLabel ?? disguisedLabel);
+    return getLocalizedDog(dogOrId);
+  }
+  if (isHonoraryId(dogOrId)) return getLocalizedHonorary(dogOrId, disguisedLabel);
+  return getLocalizedDog(dogOrId);
+}
+
+function renderMascotVisual(dog, mood = "waiting") {
+  if (dog && dog.isHonorary && dog.image) {
+    const safeAlt = String(dog.name || "Honorary dog").replace(/"/g, "&quot;");
+    const stamp = dog.isDisguise && dog.disguisedLabel
+      ? `<span class="nametag-stamp" id="nametag-stamp"></span>`
+      : "";
+    return `<div class="honorary-art-wrap"><img class="honorary-art-img" src="${dog.image}" alt="${safeAlt}" />${stamp}</div>`;
+  }
+  return getDogSvg(dog.id, mood);
+}
+
+function applyNametagText(container, dog) {
+  if (!container || !dog?.isDisguise || !dog?.disguisedLabel) return;
+  const stamp = container.querySelector(".nametag-stamp");
+  if (stamp) stamp.textContent = dog.disguisedLabel;
+}
+
 function getLocalizedFits(choice) {
   if (!choice) return [];
+  if (choice.dog?.isHonorary) return [t("honoraryFit1"), t("honoraryFit2")];
   const profile = state.match?.profile;
   if (!profile) return choice.fitLines;
   return buildLocalizedFitLines(choice.dog, profile);
@@ -615,6 +652,15 @@ function applyStaticTranslations() {
   }
 
   setText("#view-matching h2", t("matchingTitle"));
+  setText("#honorary-title", t("honoraryTitle"));
+  setText("#honorary-sub", t("honorarySub"));
+  setText("#honorary-or", t("honoraryOr"));
+  setText("#btn-honorary-go", t("honoraryGoBtn"));
+  setText("#honorary-step-label", t("quizStep", { n: QUESTIONS.length, total: QUESTIONS.length }));
+  const honBack = document.getElementById("btn-honorary-back");
+  if (honBack) honBack.setAttribute("aria-label", t("honoraryBackAria"));
+  const honInput = document.getElementById("honorary-input");
+  if (honInput) honInput.placeholder = t("honoraryPlaceholder");
   setText("#reroll-hint", t("rerollHint"));
   setText("#view-reveal .why-card h3", t("whyTitle"));
   setText("#tomorrow-eyebrow", t("tomorrowEyebrow"));
@@ -895,6 +941,13 @@ function selectOption(optIndex) {
   });
 
   setTimeout(() => {
+    if (baseQ.options[optIndex].honoraryTrigger) {
+      trackEvent("event/q7-not-dog-person", "Q7 not a dog person");
+      trackCampaignEvent("q7-not-dog-person", `Q7 not dog person (${activeCampaignSrc})`);
+      renderHonoraryPicker();
+      showView("honorary");
+      return;
+    }
     if (state.qIndex < QUESTIONS.length - 1) {
       card.classList.add("is-transitioning");
       setTimeout(() => {
@@ -906,6 +959,56 @@ function selectOption(optIndex) {
       runMatchingSequence();
     }
   }, 140);
+}
+
+function renderHonoraryPicker() {
+  const grid = document.getElementById("honorary-grid");
+  if (!grid) return;
+  const pets = getHonoraryList();
+  grid.innerHTML = pets
+    .map(
+      (pet) => `
+      <button type="button" class="honorary-option" data-honorary-id="${pet.id}">
+        <img src="${pet.image}" alt="${pet.name}" />
+        <strong>${pet.name}</strong>
+        <span>${pet.breed}</span>
+      </button>`
+    )
+    .join("");
+}
+
+function selectHonoraryPet(id, disguisedLabel = null, matchedKeyword = true) {
+  const dog = getLocalizedHonorary(id, disguisedLabel);
+  const baseProfile = matchDogs(state.answers).profile;
+  const plan = computeWalkPlan(dog, baseProfile.baseline);
+  const matchPct = dog.isDisguise ? 99 : 94;
+  const entry = {
+    dog,
+    distance: 0,
+    rankScore: 0,
+    matchPct,
+    plan,
+    fitLines: [t("honoraryFit1"), t("honoraryFit2")]
+  };
+  state.match = {
+    profile: baseProfile,
+    primary: entry,
+    runnerUp: entry,
+    all: [entry]
+  };
+  state.showingRunnerUp = false;
+  state.usedReroll = false;
+  state.chosenName = dog.name;
+  saveState();
+  renderReveal();
+  showView("reveal");
+  if (dog.isDisguise) {
+    trackEvent("event/honorary-fallback", "Honorary fallback (cardboard Barnaby)");
+    trackCampaignEvent("honorary-fallback", `Honorary fallback (${activeCampaignSrc})`);
+  } else {
+    trackEvent(`event/honorary/${dog.id}`, `Honorary ${dog.id}${matchedKeyword ? "" : " (picked)"}`);
+    trackCampaignEvent(`honorary-${dog.id}`, `Honorary ${dog.id} (${activeCampaignSrc})`);
+  }
 }
 
 function runMatchingSequence() {
@@ -933,14 +1036,27 @@ function runMatchingSequence() {
 function renderReveal() {
   const choice = getCurrentMatchChoice();
   if (!choice) return;
-  const dog = getLocalizedDog(choice.dog);
+  const dog = resolveDogObj(choice.dog);
+  const localizedChoice = dog.isHonorary ? { ...choice, dog } : choice;
   const { matchPct, plan } = choice;
-  const fitLines = getLocalizedFits(choice);
+  const fitLines = getLocalizedFits(localizedChoice);
   const name = getActiveDisplayName(dog);
   setDogPopTheme(dog);
 
-  document.getElementById("reveal-match-badge").textContent = t("matchBadge", { pct: matchPct });
-  document.getElementById("reveal-dog-hero").innerHTML = getDogSvg(dog.id, "waiting");
+  const badgeEl = document.getElementById("reveal-match-badge");
+  if (dog.isHonorary) {
+    badgeEl.textContent = t(dog.isDisguise ? "honoraryDisguiseBadge" : "honoraryBadge", { pct: matchPct });
+    badgeEl.style.background = dog.isDisguise ? "#eab03e" : "";
+    badgeEl.style.color = dog.isDisguise ? "#1e3b2e" : "";
+  } else {
+    badgeEl.textContent = t("matchBadge", { pct: matchPct });
+    badgeEl.style.background = "";
+    badgeEl.style.color = "";
+  }
+
+  const heroEl = document.getElementById("reveal-dog-hero");
+  heroEl.innerHTML = renderMascotVisual(dog, "waiting");
+  applyNametagText(heroEl, dog);
   document.getElementById("reveal-name").textContent = `${name} (${dog.breed})`;
   document.getElementById("reveal-tagline").textContent = `“${dog.tagline}”`;
 
@@ -1010,13 +1126,19 @@ function renderReveal() {
   const rerollBtn = document.getElementById("btn-reroll");
   const rerollNote = document.getElementById("reroll-note");
   const rerollHint = document.getElementById("reroll-hint");
-  if (state.usedReroll) {
+  if (dog.isHonorary) {
+    rerollBtn.hidden = false;
+    rerollBtn.textContent = t("honoraryTryAnother");
+    rerollNote.hidden = true;
+    if (rerollHint) rerollHint.hidden = true;
+  } else if (state.usedReroll) {
     rerollBtn.hidden = true;
     rerollNote.hidden = false;
     rerollNote.textContent = t("rerollNote");
     if (rerollHint) rerollHint.hidden = true;
   } else {
     rerollBtn.hidden = false;
+    rerollBtn.textContent = t("btnReroll");
     rerollNote.hidden = true;
     if (rerollHint) {
       rerollHint.hidden = false;
@@ -1039,7 +1161,7 @@ function renderReveal() {
   }
 
   // Reply copy buttons & fallback boxes
-  const replyText = buildReplyText(choice, name);
+  const replyText = buildReplyText(localizedChoice, name);
   resetCopyButton(document.getElementById("btn-copy-reply-top"));
   resetCopyButton(document.getElementById("btn-copy-caption"));
   for (const [wrapId, inputId] of [
@@ -1054,7 +1176,7 @@ function renderReveal() {
 
   // Share card canvas (localized!)
   const canvas = document.getElementById("share-card-canvas");
-  renderShareCard(canvas, choice, name, fitLines);
+  renderShareCard(canvas, localizedChoice, name, fitLines);
 }
 
 /* ---------- Adopt Flow ---------- */
@@ -1062,13 +1184,15 @@ function renderReveal() {
 function openAdopt() {
   const choice = getCurrentMatchChoice();
   if (!choice) return;
-  const dog = getLocalizedDog(choice.dog);
+  const dog = resolveDogObj(choice.dog);
   const name = getActiveDisplayName(dog);
   setDogPopTheme(dog);
   trackEvent("event/adopt-clicked", `Adopt clicked (${dog.id})`);
   trackCampaignEvent("adopt-clicked", `Adopt clicked (${activeCampaignSrc})`);
 
-  document.getElementById("adopt-dog-wrap").innerHTML = getDogSvg(dog.id, "waiting");
+  const adoptWrap = document.getElementById("adopt-dog-wrap");
+  adoptWrap.innerHTML = renderMascotVisual(dog, "waiting");
+  applyNametagText(adoptWrap, dog);
   document.getElementById("adopt-bubble").textContent = dog.bubbleQuote;
   document.getElementById("adopt-name-input").value = name;
   document.getElementById("adopt-am-time").value = getMorningRoutineAnchor(dog, name).time;
@@ -1090,6 +1214,7 @@ function formatStreakLabel(streak) {
 function finalizeAdoption({ dog, plan, customName, morningTime, eveningTime }) {
   state.adopted = {
     dogId: dog.id,
+    disguisedLabel: dog.disguisedLabel || null,
     customName,
     morningTime,
     eveningTime,
@@ -1144,7 +1269,7 @@ function confirmAdoption(e) {
   e.preventDefault();
   const choice = getCurrentMatchChoice();
   if (!choice) return;
-  const dog = getLocalizedDog(choice.dog);
+  const dog = resolveDogObj(choice.dog);
   const { plan } = choice;
 
   const customName = document.getElementById("adopt-name-input").value.trim() || dog.name;
@@ -1152,7 +1277,7 @@ function confirmAdoption(e) {
   const eveningTime = document.getElementById("adopt-pm-time").value || "17:30";
 
   if (state.adopted) {
-    if (state.adopted.dogId === dog.id) {
+    if (state.adopted.dogId === dog.id && (state.adopted.disguisedLabel || null) === (dog.disguisedLabel || null)) {
       state.adopted.customName = customName;
       state.adopted.morningTime = morningTime;
       state.adopted.eveningTime = eveningTime;
@@ -1194,7 +1319,7 @@ function getDogMoodLine(dog, adopted) {
 
 function renderHome() {
   if (!state.adopted) return;
-  const dog = getLocalizedDog(state.adopted.dogId);
+  const dog = resolveDogObj(state.adopted.dogId, state.adopted.disguisedLabel);
   const { customName, morningTime, eveningTime, plan, streak, bond, walksDone, missedDays, mood } = state.adopted;
   setDogPopTheme(dog);
 
@@ -1202,7 +1327,9 @@ function renderHome() {
   dogCard.classList.toggle("is-sleepy", missedDays > 0);
 
   const visualMood = missedDays > 0 ? "sleepy" : mood === "happy" ? "happy" : "waiting";
-  document.getElementById("home-dog-wrap").innerHTML = getDogSvg(dog.id, visualMood);
+  const homeWrap = document.getElementById("home-dog-wrap");
+  homeWrap.innerHTML = renderMascotVisual(dog, visualMood);
+  applyNametagText(homeWrap, dog);
   document.getElementById("home-dog-name").textContent = customName;
 
   const pill = document.getElementById("home-mood-pill");
@@ -1287,7 +1414,7 @@ function simulateMissedDay(days) {
 
 function previewNotification() {
   if (!state.adopted) return;
-  const dog = getLocalizedDog(state.adopted.dogId);
+  const dog = resolveDogObj(state.adopted.dogId, state.adopted.disguisedLabel);
   const slot = state.adopted.walksDone.am ? "evening" : "morning";
   const text = dog.nudges[slot].replaceAll(dog.name, state.adopted.customName);
 
@@ -1325,7 +1452,7 @@ function startWalk(slot) {
 
 function renderWalk() {
   if (!state.adopted || !state.activeWalk) return;
-  const dog = getLocalizedDog(state.adopted.dogId);
+  const dog = resolveDogObj(state.adopted.dogId, state.adopted.disguisedLabel);
   const { slot, targetSteps, steps, targetMin, sniffCount = 0 } = state.activeWalk;
   const pct = Math.min(1, steps / Math.max(1, targetSteps));
   const estMin = Math.round(pct * targetMin);
@@ -1333,7 +1460,9 @@ function renderWalk() {
   document.getElementById("walk-title").textContent = t(slot === "am" ? "walkTitleAm" : "walkTitlePm", {
     name: state.adopted.customName
   });
-  document.getElementById("walk-dog-wrap").innerHTML = getDogSvg(dog.id, "happy");
+  const walkWrap = document.getElementById("walk-dog-wrap");
+  walkWrap.innerHTML = renderMascotVisual(dog, "happy");
+  applyNametagText(walkWrap, dog);
   document.getElementById("walk-steps").textContent = `${steps.toLocaleString()} / ${targetSteps.toLocaleString()}`;
   document.getElementById("walk-time").textContent = `${estMin} / ${targetMin} min`;
   document.getElementById("walk-pct").textContent = `${Math.round(pct * 100)}%`;
@@ -1401,10 +1530,11 @@ function handleLanguageChange(newLang) {
   applyStaticTranslations();
   renderLandingRoster();
   if (state.view === "quiz") renderQuestion();
+  else if (state.view === "honorary") renderHonoraryPicker();
   else if (state.view === "reveal" && state.match) renderReveal();
   else if (state.view === "adopt" && state.match) {
     const choice = getCurrentMatchChoice();
-    const dog = getLocalizedDog(choice.dog);
+    const dog = resolveDogObj(choice.dog);
     document.getElementById("adopt-bubble").textContent = dog.bubbleQuote;
     updateAdoptPledge();
   } else if (state.view === "home" && state.adopted) renderHome();
@@ -1474,7 +1604,7 @@ function bindEvents() {
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     const num = Number(e.key);
-    if (num < 1 || num > 5) return;
+    if (num < 1 || num > 6) return;
     if (state.view === "landing") {
       const q1 = QUESTIONS[0];
       if (q1 && q1.options[num - 1]) selectInlineQ1(num - 1);
@@ -1482,6 +1612,26 @@ function bindEvents() {
       const q = QUESTIONS[state.qIndex];
       if (q && q.options[num - 1]) selectOption(num - 1);
     }
+  });
+
+  document.getElementById("btn-honorary-back")?.addEventListener("click", () => {
+    state.qIndex = QUESTIONS.length - 1;
+    renderQuestion();
+    showView("quiz");
+  });
+
+  document.getElementById("honorary-grid")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-honorary-id]");
+    if (!btn) return;
+    selectHonoraryPet(btn.dataset.honoraryId, null, false);
+  });
+
+  document.getElementById("honorary-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("honorary-input");
+    const raw = input?.value || "";
+    const res = resolveHonoraryPet(raw);
+    selectHonoraryPet(res.id, res.disguisedLabel, res.matchedKeyword);
   });
 
   document.getElementById("name-chips").addEventListener("click", (e) => {
@@ -1493,6 +1643,12 @@ function bindEvents() {
   });
 
   document.getElementById("btn-reroll").addEventListener("click", () => {
+    const choice = getCurrentMatchChoice();
+    if (choice?.dog?.isHonorary) {
+      renderHonoraryPicker();
+      showView("honorary");
+      return;
+    }
     if (!state.match || state.usedReroll) return;
     state.usedReroll = true;
     state.showingRunnerUp = true;
@@ -1579,9 +1735,11 @@ function bindEvents() {
   document.getElementById("btn-post-x").addEventListener("click", () => {
     const choice = getCurrentMatchChoice();
     if (!choice) return;
+    const locDog = resolveDogObj(choice.dog);
+    const locChoice = locDog.isHonorary ? { ...choice, dog: locDog } : choice;
     const url = getPublicShareUrl();
-    const text = buildShareCaption(choice, getActiveDisplayName(choice.dog), url);
-    trackEvent("event/post-x-clicked", `Post on X (${choice.dog.id}, ${getLang()})`);
+    const text = buildShareCaption(locChoice, getActiveDisplayName(locDog), url);
+    trackEvent("event/post-x-clicked", `Post on X (${locDog.id}, ${getLang()})`);
     trackCampaignEvent("post-x", `Post on X (${activeCampaignSrc})`);
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   });

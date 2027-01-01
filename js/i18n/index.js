@@ -2,9 +2,9 @@
    Auto-detects from navigator.language on first visit, persists choice in localStorage. */
 
 import { BASELINE_PLANS, DOGS, QUESTIONS, REASON_COPY, TRAITS } from "../data.js";
-import esPack from "./es.js?v=12";
-import frPack from "./fr.js?v=12";
-import zhPack from "./zh.js?v=12";
+import esPack from "./es.js?v=13";
+import frPack from "./fr.js?v=13";
+import zhPack from "./zh.js?v=13";
 
 const LANG_KEY = "leash_lang_v1";
 export const SUPPORTED_LANGS = ["en", "fr", "es", "zh"];
@@ -178,6 +178,19 @@ export const EN_UI = {
   toastIcsFallback: "In-app browser blocked the file — open in Safari/Chrome or copy the details below.",
   icsFallbackLabel: "Calendar download blocked here — copy tomorrow’s walk note:",
   stage2AgingLine: "Grows old with you. Silver muzzle, shared memories, no goodbyes.",
+  honoraryTitle: "Fair. Pick an honorary dog:",
+  honorarySub: "All the walks, naps, and quirks — no barking required.",
+  honoraryOr: "or type any animal",
+  honoraryPlaceholder: "e.g. flamingo, cat…",
+  honoraryGoBtn: "Match →",
+  honoraryBadge: "Honorary dog · {pct}%",
+  honoraryDisguiseBadge: "Temp disguise · {pct}%",
+  honoraryFit1: "You admitted dogs aren’t your thing — we respected that (mostly).",
+  honoraryFit2: "Matched to your actual morning energy and walking baseline.",
+  honoraryTryAnother: "Try another animal",
+  honoraryBackAria: "Back to question 7",
+  honoraryShareBadge: "HONORARY · {pct}%",
+  honoraryShareDisguiseBadge: "DISGUISE · {pct}%",
   shareCard: {
     eyebrow: "WHICH DOG WOULD ADOPT YOU?",
     matchBadge: "{pct}% MATCH",
